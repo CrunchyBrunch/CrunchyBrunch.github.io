@@ -1,6 +1,7 @@
 import type { Project } from "../data/projects";
 import { withBasePath } from "../data/site";
 import { Reveal } from "./reveal";
+import { ProjectMark } from "./project-mark";
 
 export function ProjectCard({ project, index, description = project.summary, tags = project.cardTags }: {
   readonly project: Project;
@@ -17,8 +18,12 @@ export function ProjectCard({ project, index, description = project.summary, tag
         {String(index + 1).padStart(2, "0")}
       </div>
       <div className="project-card-main">
-        <p className="project-category">{project.group === "Engineering tools" ? "Engineering tool" : "Personal software"}</p>
-        <h3><a href={withBasePath(`/projects/${project.slug}/`)}>{project.name}</a></h3>
+        <h3>
+          <a className={project.brandMark ? "project-brand-title" : undefined} href={withBasePath(`/projects/${project.slug}/`)}>
+            {project.brandMark && <ProjectMark src={project.brandMark} />}
+            {project.name}
+          </a>
+        </h3>
         <p>{description}</p>
         <ul className="tag-list" aria-label={`${project.name} topics`}>
           {tags.map((technology) => <li key={technology}>{technology}</li>)}

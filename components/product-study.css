@@ -1,0 +1,75 @@
+/* Product photography and interface excerpts share the portfolio grid. */
+.product-study .case-hero { padding-bottom: clamp(40px, 5vw, 76px); }
+.product-study .case-breadcrumb { margin-bottom: clamp(24px, 3.5vw, 50px); }
+.product-study .case-hero-grid {
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+  gap: clamp(24px, 4.6vw, 76px);
+  align-items: center;
+}
+.product-study .case-lede { max-width: 46ch; }
+.product-study .case-spec {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-top: 28px;
+  border: 0;
+}
+.product-study .case-spec div { padding: 0; border: 0; }
+.product-study .case-spec span { margin: 0; }
+.product-study .case-spec strong { font-size: .78rem; }
+
+.product-plate { display: block; min-width: 0; }
+.product-plate figure { margin: 0; }
+.plate-field { position: relative; aspect-ratio: 1.46; overflow: hidden; }
+.plate-field .still { width: 100%; height: 100%; display: block; object-fit: cover; }
+.plate-field .excerpt {
+  position: absolute;
+  bottom: 4%;
+  right: 3%;
+  width: min(94%, clamp(27rem, 76%, 32rem));
+  height: auto;
+  border: 1px solid rgba(25, 25, 28, .22);
+}
+.product-plate figcaption {
+  margin-top: 9px;
+  font-size: .875rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.product-plate:is(:hover, :focus-visible) figcaption {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.study-fit-roulette .case-hero h1 { font-weight: 570; letter-spacing: -.065em; }
+.study-fit-roulette .case-intro { font-family: Georgia, serif; font-style: italic; color: #19191c; }
+.study-lionlog .case-hero h1, .study-lionlog .case-intro, .study-lionlog .case-section > h2 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  color: #001e44;
+}
+.study-lionlog .case-hero h1 { letter-spacing: -.05em; }
+
+.illustrated-features { display: grid; grid-template-columns: minmax(0, 1fr) minmax(190px, 35%); column-gap: 32px; }
+.illustrated-features > :is(.section-number, h2) { grid-column: 1 / -1; }
+.illustrated-features .feature-list, .illustrated-features .case-figures { margin: 12px 0 0; align-self: start; }
+
+@media (max-width: 860px) {
+  .product-study .case-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .product-study .case-hero { padding-top: 20px; }
+  .product-study .case-lede { margin-top: 16px; }
+  .product-study .hero-actions { margin-top: 20px; gap: 10px; }
+  .product-study .case-spec { margin-top: 18px; }
+  .plate-field { aspect-ratio: 1.7; }
+}
+@media (max-width: 600px) {
+  .illustrated-features { display: block; }
+  .illustrated-features .case-figures { margin-top: 24px; }
+}
+@media (max-width: 480px) {
+  .plate-field { aspect-ratio: auto; }
+  .plate-field .still { height: clamp(8rem, 38vw, 11rem); object-position: 50% 38%; }
+  .plate-field .excerpt { position: static; display: block; width: 100%; }
+  .product-study .case-spec strong { font-size: .75rem; }
+}

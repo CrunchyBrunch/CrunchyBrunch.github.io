@@ -15,22 +15,26 @@ export default function Home() {
           <Reveal className="hero-copy">
             <p className="hero-identity">Brooks Estadt <span aria-hidden="true">/</span> Penn State <span aria-hidden="true">/</span> Structures</p>
             <h1 id="hero-title">Structural engineering.<br /><span>Better tools where they help.</span></h1>
-            <p className="hero-lede">I&apos;m Brooks, an architectural engineering student at Penn State focused on structures. My internship at GPI took me from field surveys to design and analysis. I enjoy that work, and I like finding repetitive tasks I can make easier with software.</p>
+            <p className="hero-lede">I&apos;m Brooks Estadt, an architectural engineering student at Penn State focused on structures. I also enjoy building software that takes repetitive work out of engineering.</p>
             <div className="hero-actions" aria-label="Primary actions">
               <a className="button button-primary" href={withBasePath("/#work")}>Selected work <span aria-hidden="true">↓</span></a>
               <a className="text-link" href={withBasePath(siteConfig.resumePath)} target="_blank" rel="noreferrer">Résumé <span aria-hidden="true">↗</span></a>
             </div>
-            <p className="hero-availability">Incoming Structural Engineering Intern at WPM <span aria-hidden="true">·</span> <strong>Summer 2027</strong> <span aria-hidden="true">·</span> Expected graduation May 2029</p>
+            <p className="hero-availability">
+              <span>Incoming Structural Engineering Intern at WPM <strong>Summer 2027</strong></span>
+              <span>Expected graduation May 2029</span>
+            </p>
           </Reveal>
           <div className="hero-portrait">
             <Image src={withBasePath("/brooks-estadt-portrait.webp")} alt="Brooks Estadt wearing a navy jacket and light blue shirt" width={800} height={800} unoptimized priority sizes="(max-width: 760px) 176px, (max-width: 1000px) 20vw, 204px" />
+            <span className="portrait-note" aria-hidden="true">This is me. Hi!</span>
           </div>
         </section>
 
         <section className="section-shell work-section" id="work" aria-labelledby="work-title">
           <Reveal className="section-heading">
             <h2 id="work-title">Engineering tools</h2>
-            <p>Three ways I&apos;ve worked on the repetitive parts of structural engineering. Public case studies of internal work.</p>
+            <p>Tools I built during my time at GPI.</p>
           </Reveal>
           <div className="project-list">
             {engineeringProjects.map((project, index) => (
@@ -49,7 +53,7 @@ export default function Home() {
           <div className="timeline">
             <article>
               <div><h3>Structural Engineering Intern</h3><p className="timeline-org">Greenman-Pedersen, Inc. (GPI)</p></div>
-              <p className="timeline-copy">I supported structural design and analysis, surveyed existing conditions, and helped turn field information into CAD drawings and Revit models. The tools above grew out of that work.</p>
+              <p className="timeline-copy">I supported structural design and analysis, surveyed existing conditions, and helped turn field information into CAD drawings and Revit models.</p>
               <p className="timeline-date">Summer 2026</p>
             </article>
             <article>
@@ -68,7 +72,7 @@ export default function Home() {
         <section className="section-shell personal-section" id="personal-software" aria-labelledby="personal-title">
           <Reveal className="section-heading">
             <h2 id="personal-title">Personal software</h2>
-            <p>Some problems follow me outside engineering. These started with my closet and the dining hall.</p>
+            <p>Two projects that started with my closet and the dining hall.</p>
           </Reveal>
           <div className="project-list">
             {personalProjects.map((project, index) => <ProjectCard project={project} index={index + engineeringProjects.length} key={project.slug} />)}
@@ -77,7 +81,7 @@ export default function Home() {
 
         <section className="contact-section" id="contact" aria-labelledby="contact-title">
           <div className="contact-inner">
-            <div><p className="eyebrow">Contact</p><h2 id="contact-title">Get in touch</h2><p>I&apos;m always glad to connect with engineers and others interested in structures, thoughtful design, and useful software.</p></div>
+            <div><p className="eyebrow">Contact</p><h2 id="contact-title">Get in touch</h2><p>Questions about my work? Feel free to reach out.</p></div>
             <div className="contact-links">
               <a className="contact-email" href={`mailto:${siteConfig.email}`}>{siteConfig.email} <span aria-hidden="true">↗</span></a>
               <div className="social-links">

@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
-import type { Project } from "../data/projects";
+import Image from "next/image";
+import type { Project, ProjectFigure } from "../data/projects";
 import { projects } from "../data/projects";
 import { withBasePath } from "../data/site";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
+import { ProjectMark } from "./project-mark";
+import "./product-study.css";
 
 export function getProjectMetadata(project: Project): Metadata {
   const title = `${project.name} | Brooks Estadt`;
@@ -24,20 +27,46 @@ export function getProjectMetadata(project: Project): Metadata {
   };
 }
 
+function CaseFigure({ figure }: { readonly figure: ProjectFigure }) {
+  return (
+    <figure className={figure.width < figure.height ? "case-figure-portrait" : undefined}>
+      <Image src={withBasePath(figure.src)} alt={figure.alt} width={figure.width} height={figure.height} unoptimized />
+      <figcaption>
+        {figure.caption}
+        {figure.width > figure.height && (
+          <> <a href={withBasePath(figure.src)} target="_blank" rel="noreferrer" aria-label={`Full-size image: ${figure.alt}`}>Full-size image<span aria-hidden="true"> ↗</span></a></>
+        )}
+      </figcaption>
+    </figure>
+  );
+}
+
 export function ProjectDetail({ project }: { readonly project: Project }) {
   const currentIndex = projects.findIndex((candidate) => candidate.slug === project.slug);
   const nextProject = projects[(currentIndex + 1) % projects.length];
+  const figures = project.figures ?? [];
+  const pairedFigures = figures.length === 2 && figures.every(({ width, height }) => width < height);
+  const editorial = project.editorial;
+  const specs = (
+    <aside className="case-spec" aria-label="Project details">
+      <div><span>Status</span><strong>{project.status}</strong></div>
+      <div><span>Category</span><strong>{project.group}</strong></div>
+    </aside>
+  );
 
   return (
     <>
       <SiteHeader />
-      <main id="content" tabIndex={-1}>
+      <main id="content" tabIndex={-1} className={editorial ? `product-study study-${project.slug}` : undefined}>
       <section className="case-hero">
         <div className="case-breadcrumb"><a href={withBasePath("/#work")}>Selected work</a><span>/</span><span>{project.shortName}</span></div>
         <div className="case-hero-grid">
           <div>
-            <p className="eyebrow">{project.group} · {project.type}</p>
-            <h1>{project.name}</h1>
+            <p className="eyebrow">{project.type}</p>
+            <h1 className={project.brandMark ? "project-brand-title" : undefined}>
+              {project.brandMark && <ProjectMark src={project.brandMark} />}
+              {project.name}
+            </h1>
             <p className="case-lede">{project.summary}</p>
             {project.links.length > 0 && (
               <div className="hero-actions">
@@ -48,11 +77,21 @@ export function ProjectDetail({ project }: { readonly project: Project }) {
                 ))}
               </div>
             )}
+            {editorial && specs}
           </div>
-          <aside className="case-spec" aria-label="Project details">
-            <div><span>Status</span><strong>{project.status}</strong></div>
-            <div><span>Category</span><strong>{project.group}</strong></div>
-          </aside>
+          {editorial ? (
+            <a className="product-plate" href={withBasePath(editorial.screenshot.src)}
+              aria-label={`View full screenshot: ${editorial.screenshot.alt}`} aria-describedby="editorial-caption">
+              <figure>
+                <div className="plate-field">
+                  <Image className="still" src={withBasePath(editorial.still)} width={887} height={887} alt="" loading="eager" unoptimized />
+                  <Image className="excerpt" src={withBasePath(editorial.detail.src)} width={editorial.detail.width}
+                    height={editorial.detail.height} alt="" loading="eager" unoptimized />
+                </div>
+                <figcaption id="editorial-caption">{editorial.screenshot.caption} <span aria-hidden="true">↗</span></figcaption>
+              </figure>
+            </a>
+          ) : specs}
         </div>
       </section>
 
@@ -65,8 +104,13 @@ export function ProjectDetail({ project }: { readonly project: Project }) {
         </aside>
         <div className="case-main">
           <div className="case-introduction"><p className="case-intro">{project.introduction}</p></div>
+          {figures.length > 0 && (
+            <div className={pairedFigures ? "case-figures case-figures-paired" : "case-figures"}>
+              {figures.map((figure) => <CaseFigure figure={figure} key={figure.src} />)}
+            </div>
+          )}
           {project.sections.map((section, index) => (
-            <section className="case-section" aria-labelledby={section.id} key={section.id}>
+            <section className={section.figure ? "case-section illustrated-features" : "case-section"} aria-labelledby={section.id} key={section.id}>
               <p className="section-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</p>
               <h2 id={section.id}>{section.title}</h2>
               {section.paragraphs?.map((paragraph) => <p className="case-copy" key={paragraph}>{paragraph}</p>)}
@@ -75,6 +119,7 @@ export function ProjectDetail({ project }: { readonly project: Project }) {
                   {section.items.map((item) => <li key={item}><p>{item}</p></li>)}
                 </ul>
               )}
+              {section.figure && <div className="case-figures"><CaseFigure figure={section.figure} /></div>}
             </section>
           ))}
           <section className="case-section technical-notes" aria-labelledby="technical-notes">

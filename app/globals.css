@@ -186,6 +186,29 @@ h1 { font-size: clamp(2.6rem, 5.65vw, 5.1rem); font-weight: 600; letter-spacing:
 .not-found { min-height: calc(100vh - 80px); }
 .not-found > p:not(.eyebrow) { color: var(--muted); margin-block: 28px; }
 
+/* Evidence-led case studies: a lead interface capture and precisely scoped figures. */
+.case-tagline { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: clamp(1.25rem, 2.1vw, 1.65rem); letter-spacing: -0.02em; line-height: 1.35; color: var(--navy); margin: 20px 0 0; }
+.case-tagline + .case-lede { margin-top: 18px; }
+.lead-figure { max-width: calc(var(--content) + 2 * var(--gutter)); margin-inline: auto; padding: 0 var(--gutter) clamp(48px, 6vw, 80px); }
+.lead-figure figure { margin: 0; }
+.lead-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 3px; }
+.lead-figure figcaption { margin-top: 10px; color: var(--muted); font-size: 0.85rem; line-height: 1.55; max-width: 78ch; }
+.lead-figure figcaption a { color: var(--navy); text-decoration: underline; text-underline-offset: 0.2em; white-space: nowrap; }
+.metric-list { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 32px 0 0; padding: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.metric-list li { padding: 26px 24px 28px 0; }
+.metric-list li + li { border-left: 1px solid var(--line); padding-left: 24px; }
+.metric-list p { margin: 0; }
+.metric-value { font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.1rem, 3.6vw, 3rem); letter-spacing: -0.045em; line-height: 1.1; color: var(--navy); }
+.metric-label { font-size: 0.92rem; font-weight: 550; line-height: 1.4; margin-top: 10px !important; }
+.metric-scope { color: var(--muted); font-size: 0.82rem; line-height: 1.65; margin-top: 10px !important; }
+.metric-note { color: var(--muted); font-size: 0.85rem; line-height: 1.65; max-width: 68ch; margin: 20px 0 0; }
+
+@media (max-width: 860px) {
+  .metric-list { grid-template-columns: 1fr; }
+  .metric-list li { padding: 22px 0 24px; }
+  .metric-list li + li { border-left: 0; border-top: 1px solid var(--line); padding-left: 0; }
+}
+
 @media (min-width: 1600px) {
   .hero { padding-top: 88px; }
 }

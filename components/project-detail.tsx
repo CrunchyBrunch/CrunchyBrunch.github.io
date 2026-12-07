@@ -67,6 +67,7 @@ export function ProjectDetail({ project }: { readonly project: Project }) {
               {project.brandMark && <ProjectMark src={project.brandMark} />}
               {project.name}
             </h1>
+            {project.tagline && <p className="case-tagline">{project.tagline}</p>}
             <p className="case-lede">{project.summary}</p>
             {project.links.length > 0 && (
               <div className="hero-actions">
@@ -95,6 +96,12 @@ export function ProjectDetail({ project }: { readonly project: Project }) {
         </div>
       </section>
 
+      {project.leadFigure && (
+        <section className="lead-figure" aria-label="Interface example">
+          <CaseFigure figure={project.leadFigure} />
+        </section>
+      )}
+
       <section className="case-layout">
         <aside className="case-sidebar">
           <nav aria-label="In this case study">
@@ -110,10 +117,22 @@ export function ProjectDetail({ project }: { readonly project: Project }) {
             </div>
           )}
           {project.sections.map((section, index) => (
-            <section className={section.figure ? "case-section illustrated-features" : "case-section"} aria-labelledby={section.id} key={section.id}>
+            <section className={section.figure && !section.figure.wide ? "case-section illustrated-features" : "case-section"} aria-labelledby={section.id} key={section.id}>
               <p className="section-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</p>
               <h2 id={section.id}>{section.title}</h2>
               {section.paragraphs?.map((paragraph) => <p className="case-copy" key={paragraph}>{paragraph}</p>)}
+              {section.metrics && (
+                <ul className="metric-list">
+                  {section.metrics.map((metric) => (
+                    <li key={metric.label}>
+                      <p className="metric-value">{metric.value}</p>
+                      <p className="metric-label">{metric.label}</p>
+                      <p className="metric-scope">{metric.scope}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {section.note && <p className="metric-note">{section.note}</p>}
               {section.items && (
                 <ul className="feature-list">
                   {section.items.map((item) => <li key={item}><p>{item}</p></li>)}

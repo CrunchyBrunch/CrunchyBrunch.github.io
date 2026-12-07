@@ -165,9 +165,12 @@ export const projects: readonly Project[] = [
       "SDI is an independent student prototype for the Nittany AI Challenge. It isn't a GPI product, and no GPI drawings were used.",
       "It runs on the engineer's computer. Drawings aren't uploaded. The optional AI check sends schedule text only, after consent.",
       "The screenshots show a fictitious drawing set made for this page. The real drawing sets aren't shown here or distributed.",
+      "The film includes excerpts of real drawing sets. Their rights remain with their owners.",
       "The source code is private.",
     ],
-    links: [],
+    links: [
+      { label: "Watch the film (4:54)", href: "https://youtu.be/SWdQu5wVlik", kind: "film" },
+    ],
   },
   {
     slug: "cad-revit-wind-generator",

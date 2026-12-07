@@ -57,6 +57,10 @@ export interface Project {
   readonly links: readonly ProjectLink[];
 }
 
+// Linking the SDI film needs the owner's confirmation that the site may show it: the film includes
+// excerpts of real drawing sets. A rights note is not permission. Keep this false until that is confirmed.
+const sdiFilmLinkAuthorized = false;
+
 // Display order also controls the next-project links on each case study.
 export const projects: readonly Project[] = [
   {
@@ -154,8 +158,8 @@ export const projects: readonly Project[] = [
         id: "who-did-what",
         title: "Who did what",
         paragraphs: [
-          "The concept, the engineering rules and scope, and the technical review are mine. I also direct each change and decide what the tool should and shouldn't claim.",
-          "AI tools supported the work. GPT (OpenAI) helped with planning and development guidance, and Claude Code (Anthropic) and Kiro did the implementation under my direction. In the app, Claude optionally reads schedules, only with consent.",
+          "SDI is my project. I chose the problem, set the engineering direction, and make the decisions about what it checks, what it leaves to the engineer and what it claims.",
+          "AI tools assisted at each stage. GPT (OpenAI) helped develop the concept, plan the work and review the technical approach. Claude Code (Anthropic) and Kiro did the implementation under my direction. In the app, Claude optionally reads schedules, only with consent.",
         ],
       },
     ],
@@ -165,12 +169,12 @@ export const projects: readonly Project[] = [
       "SDI is an independent student prototype for the Nittany AI Challenge. It isn't a GPI product, and no GPI drawings were used.",
       "It runs on the engineer's computer. Drawings aren't uploaded. The optional AI check sends schedule text only, after consent.",
       "The screenshots show a fictitious drawing set made for this page. The real drawing sets aren't shown here or distributed.",
-      "The film includes excerpts of real drawing sets. Their rights remain with their owners.",
+      ...(sdiFilmLinkAuthorized ? ["The film includes excerpts of real drawing sets. Their rights remain with their owners."] : []),
       "The source code is private.",
     ],
-    links: [
-      { label: "Watch the film (4:54)", href: "https://youtu.be/SWdQu5wVlik", kind: "film" },
-    ],
+    links: sdiFilmLinkAuthorized
+      ? [{ label: "Watch the film (4:54)", href: "https://youtu.be/SWdQu5wVlik", kind: "film" }]
+      : [],
   },
   {
     slug: "cad-revit-wind-generator",

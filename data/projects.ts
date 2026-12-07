@@ -57,9 +57,9 @@ export interface Project {
   readonly links: readonly ProjectLink[];
 }
 
-// Linking the SDI film needs the owner's confirmation that the site may show it: the film includes
-// excerpts of real drawing sets. A rights note is not permission. Keep this false until that is confirmed.
-const sdiFilmLinkAuthorized = false;
+// The owner confirmed on 2026-12-06 that the site may link the SDI film (it includes excerpts of real
+// drawing sets). Set this to false to remove the link and its rights note.
+const sdiFilmLinkAuthorized = true;
 
 // Display order also controls the next-project links on each case study.
 export const projects: readonly Project[] = [

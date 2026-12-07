@@ -34,7 +34,7 @@ export default function Home() {
         <section className="section-shell work-section" id="work" aria-labelledby="work-title">
           <Reveal className="section-heading">
             <h2 id="work-title">Engineering tools</h2>
-            <p>Tools I built during my time at GPI.</p>
+            <p>Tools I&apos;ve built for structural engineering workflows.</p>
           </Reveal>
           <div className="project-list">
             {engineeringProjects.map((project, index) => (

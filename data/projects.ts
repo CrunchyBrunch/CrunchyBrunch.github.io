@@ -3,7 +3,13 @@ export type ProjectGroup = "Engineering tools" | "Personal software";
 export interface ProjectLink {
   readonly label: string;
   readonly href: string;
-  readonly kind: "github" | "demo";
+  readonly kind: "github" | "demo" | "film";
+}
+
+export interface ProjectMetric {
+  readonly value: string;
+  readonly label: string;
+  readonly scope: string;
 }
 
 export interface ProjectSection {
@@ -12,6 +18,8 @@ export interface ProjectSection {
   readonly paragraphs?: readonly string[];
   readonly items?: readonly string[];
   readonly figure?: ProjectFigure;
+  readonly metrics?: readonly ProjectMetric[];
+  readonly note?: string;
 }
 
 export interface ProjectFigure {
@@ -20,6 +28,8 @@ export interface ProjectFigure {
   readonly height: number;
   readonly alt: string;
   readonly caption: string;
+  /** Landscape interface captures stay full width in the case-study column. */
+  readonly wide?: boolean;
 }
 
 export interface Project {
@@ -31,6 +41,8 @@ export interface Project {
   readonly status: string;
   readonly summary: string;
   readonly introduction: string;
+  readonly tagline?: string;
+  readonly leadFigure?: ProjectFigure;
   readonly figures?: readonly ProjectFigure[];
   readonly brandMark?: string;
   readonly editorial?: {
@@ -47,6 +59,116 @@ export interface Project {
 
 // Display order also controls the next-project links on each case study.
 export const projects: readonly Project[] = [
+  {
+    slug: "structural-drawing-intelligence",
+    name: "Structural Drawing Intelligence",
+    shortName: "SDI",
+    group: "Engineering tools",
+    type: "Drawing-review prototype",
+    status: "Independent prototype · Nittany AI Challenge, Dec. 2026",
+    tagline: "Drawing checks that show their evidence.",
+    summary:
+      "SDI reads a structural PDF drawing set, pairs each plan with the schedule that governs it, and flags size labels that disagree. Each flag shows both sources, and the engineer decides.",
+    introduction:
+      "A beam is defined twice: as a size label on a framing plan and as a row in a schedule. When the two disagree, someone has to ask which one to build. I kept running into this during my structural engineering internship, and I wanted the question raised at the desk, with its evidence attached.",
+    leadFigure: {
+      src: "/project-evidence/sdi-review.webp",
+      width: 2400,
+      height: 1350,
+      alt: "SDI's review screen on a fictitious drawing set. The beam label B4 on a second-floor framing plan is clouded in red, and a side panel shows 300 by 600 on the plan against 300 by 450 in the schedule.",
+      caption: "SDI reviewing Cedar Annex, a fictitious drawing set made for this page. The plan labels B4 as 300 × 600. The governing schedule lists 300 × 450.",
+      wide: true,
+    },
+    sections: [
+      {
+        id: "plan-against-schedule",
+        title: "Checking a plan against its schedule",
+        paragraphs: [
+          "SDI finds the structural sheets, separates schedules from plan labels, and compares each label that gives a size with the schedule that governs its sheet and level. Where they differ, it clouds the label and shows both sources side by side.",
+          "SDI reports the disagreement. It doesn't say which side is right. That stays with the design team.",
+          "A clean result only means something if you know what was read, so the Coverage tab lists every sheet SDI read, the schedule rows and plan labels it found, and what it skipped.",
+        ],
+        figure: {
+          src: "/project-evidence/sdi-coverage.webp",
+          width: 2400,
+          height: 1350,
+          alt: "SDI's Coverage tab for the fictitious drawing set: three sheets read, with schedule rows and plan labels counted for each, and one architectural sheet skipped.",
+          caption: "The Coverage tab for the same fictitious set: three sheets read, one architectural sheet skipped.",
+          wide: true,
+        },
+      },
+      {
+        id: "evidence-on-real-drawings",
+        title: "Evidence on real drawings",
+        paragraphs: [
+          "I tested SDI on three real drawing sets and two non-drawing PDFs. The drawings stay on my computer, and these are counts only.",
+        ],
+        metrics: [
+          {
+            value: "106",
+            label: "size labels compared with a schedule",
+            scope: "One 7-sheet reinforced-concrete set. 105 matched. SDI reported 1 discrepancy, and that discrepancy was confirmed on the rendered drawing (1 of 1).",
+          },
+          {
+            value: "57 of 57",
+            label: "hand-counted labels read correctly",
+            scope: "Three sampled plan regions across two sets. The development agent counted each region by eye before listing SDI's output. This is a spot check, not an accuracy rate.",
+          },
+          {
+            value: "0",
+            label: "findings on two non-drawing PDF reports",
+            scope: "207 pages in total, used as negative tests. Before a title-block rule was added, one report produced 240 false findings.",
+          },
+        ],
+        note: "These are machine-assisted checks by an AI development agent, from a validation run on engine 2.0.1 in December 2026. No independent engineer has reviewed them.",
+      },
+      {
+        id: "optional-second-reading",
+        title: "An optional second reading",
+        paragraphs: [
+          "Some schedules use layouts the rules don't read. With consent for each drawing set, Claude reads the schedule text and nothing else: no images, plan text or file name. SDI shows what will be sent and what it should cost before anything leaves the computer.",
+          "SDI then checks every row Claude reports against the drawing text. Rows that don't trace back are rejected. Nothing Claude reports changes a finding. The engineer confirms or dismisses it.",
+        ],
+        figure: {
+          src: "/project-evidence/sdi-ai-check.webp",
+          width: 2400,
+          height: 1350,
+          alt: "SDI's AI check tab on the fictitious drawing set, listing what would be sent, where, the estimated cost, a link to the exact text, and an unticked consent box.",
+          caption: "The AI check tab on the fictitious set. Nothing is sent until the consent box is ticked.",
+          wide: true,
+        },
+      },
+      {
+        id: "where-it-stops",
+        title: "Where it stops",
+        items: [
+          "SDI reads text-based PDFs only. There is no OCR.",
+          "Some graphical and notes-style schedules aren't read by the rules. The optional AI check reads some of them.",
+          "Plans that give marks without sizes can't be size-checked. On a 117-page, publicly issued set, SDI found the 21 structural sheets but had no sizes to compare.",
+          "Counts are label instances, not physical members.",
+          "SDI reports the disagreements it finds in the labels it can read. It doesn't find every error, and a clean result doesn't show that a set is consistent.",
+          "SDI checks how a drawing reads, not the design. Every result needs an engineer's confirmation.",
+        ],
+      },
+      {
+        id: "who-did-what",
+        title: "Who did what",
+        paragraphs: [
+          "The concept, the engineering rules and scope, and the technical review are mine. I also direct each change and decide what the tool should and shouldn't claim.",
+          "AI tools supported the work. GPT (OpenAI) helped with planning and development guidance, and Claude Code (Anthropic) and Kiro did the implementation under my direction. In the app, Claude optionally reads schedules, only with consent.",
+        ],
+      },
+    ],
+    cardTags: ["Drawing review", "PDF analysis", "Optional AI check"],
+    technologies: ["Python", "PyMuPDF", "Rule-based layout engine", "Local web interface", "Claude API (optional)"],
+    technicalNotes: [
+      "SDI is an independent student prototype for the Nittany AI Challenge. It isn't a GPI product, and no GPI drawings were used.",
+      "It runs on the engineer's computer. Drawings aren't uploaded. The optional AI check sends schedule text only, after consent.",
+      "The screenshots show a fictitious drawing set made for this page. The real drawing sets aren't shown here or distributed.",
+      "The source code is private.",
+    ],
+    links: [],
+  },
   {
     slug: "cad-revit-wind-generator",
     name: "CAD–Revit C&C Wind Generator",

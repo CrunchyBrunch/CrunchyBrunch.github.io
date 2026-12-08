@@ -21,7 +21,7 @@ export default function Home() {
               <a className="text-link" href={withBasePath(siteConfig.resumePath)} target="_blank" rel="noreferrer">Résumé <span aria-hidden="true">↗</span></a>
             </div>
             <p className="hero-availability">
-              <span>Incoming Structural Engineering Intern at WPM <strong>Summer 2027</strong></span>
+              <span>Incoming Structural Engineering Intern at Walter P Moore (WPM), NYC office <strong>Summer 2027</strong></span>
               <span>Expected graduation May 2029</span>
             </p>
           </Reveal>

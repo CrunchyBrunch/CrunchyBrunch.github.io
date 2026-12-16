@@ -1,0 +1,5 @@
+- Stage uncertain materials outside `public/` for review; use only authorized demonstration-data examples there.
+- Do not add the AISC Shapes Database or ASCE-derived reference content.
+- Keep each interface crop, its caption and full-image destination together when refreshing an example.
+- Run `pnpm build:static` to create the `out/` export; the Pages workflow deploys it on every push to `main`.
+- After frontend changes, run `pnpm lint`, TypeScript, `pnpm build`, and `pnpm build:static`, then verify the local preview.

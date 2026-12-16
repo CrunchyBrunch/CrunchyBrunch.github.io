@@ -105,7 +105,7 @@ export const projects: readonly Project[] = [
         id: "evidence-on-real-drawings",
         title: "Evidence on real drawings",
         paragraphs: [
-          "I tested SDI on three real drawing sets and two non-drawing PDFs. The drawings stay on my computer, and these are counts only.",
+          "I tested SDI on three real drawing sets and two non-drawing PDFs. I don't distribute the sets, and these are counts only.",
         ],
         metrics: [
           {
@@ -222,7 +222,7 @@ export const projects: readonly Project[] = [
         title: "CAD works. Revit is a separate step.",
         paragraphs: [
           "The CAD workflow has been tested in AutoCAD and is available internally. The preferred output is a DXF detail, with a simpler text-based DXF available for diagnosis.",
-          "The Revit 2025 renderer is a separate development track. I've tested the workflow in Revit, including a full layout. Final acceptance is still pending.",
+          "The Revit 2025 renderer is a separate development track. In live Revit tests it drew the full blank detail layout. It doesn't fill in pressure values yet, and final acceptance is still pending.",
         ],
       },
     ],
@@ -364,20 +364,20 @@ export const projects: readonly Project[] = [
     shortName: "Fit Roulette",
     group: "Personal software",
     type: "Wardrobe PWA",
-    status: "Public · Actively developed",
+    status: "Public · Version 2.0.0",
     summary:
-      "Fit Roulette suggests outfits from clothes I already own, remembers what I've logged, and keeps wardrobe data in the browser.",
+      "Fit Roulette has one outfit waiting when I open it, picked from clothes I already own. I wear it, say why not, or swipe for another. Wardrobe data stays in the browser.",
     introduction:
-      "A simple randomizer was a start. Using it regularly gave me a much longer list of things I wanted it to understand.",
+      "A simple randomizer was a start. Using it regularly gave me a much longer list of things I wanted it to understand, so version 2.0 replaced the randomizer with a picker that scores whole outfits.",
     editorial: {
       still: "/project-editorials/fit-still.webp",
-      detail: { src: "/project-editorials/fit-detail.webp", width: 816, height: 400 },
+      detail: { src: "/project-editorials/fit-detail.webp", width: 848, height: 374 },
       screenshot: {
-        src: "/project-evidence/fit-generate.webp",
+        src: "/project-evidence/fit-today.webp",
         width: 880,
         height: 1912,
-        alt: "Fit Roulette on mobile with a generated office outfit and controls to swap garments or log the outfit.",
-        caption: "The clothing still life is an AI-generated illustration. The screenshot shows an outfit from Fit Roulette’s demo closet.",
+        alt: "Fit Roulette on mobile with a drawn office outfit of a navy polo, khaki chinos and brown dress shoes. Below it are a Wear it button and six reasons to pass, such as Too warm and In the wash.",
+        caption: "The clothing still life is an AI-generated illustration. The screenshot shows version 2.0.0 with its sample closet.",
       },
     },
     sections: [
@@ -385,8 +385,8 @@ export const projects: readonly Project[] = [
         id: "more-than-random",
         title: "A little less random than the name suggests",
         paragraphs: [
-          "The app considers garment compatibility, occasion, availability, and recent logged wear. I can generate an outfit, reroll it, start with one item I want to wear, or swap a piece without starting over.",
-          "Pair preferences and exact combination bans give me a way to tell it what works. Rerolls prefer combinations I haven't seen in the current session, then allow repeats when the valid pool runs out.",
+          "The app scores combinations for color, dress level, pattern, warmth and how recently I wore each piece. Some things are rules, not scores: no shorts in the cold, and no sweater with a hoodie.",
+          "Tapping Wear it logs the outfit. Otherwise I tap a reason, such as too warm, too dressy or in the wash, and the app offers something else. I can also swipe for another outfit, or tap one piece to keep it, swap it or leave it out.",
         ],
       },
       {
@@ -396,13 +396,13 @@ export const projects: readonly Project[] = [
           src: "/project-evidence/fit-insights.webp",
           width: 880,
           height: 1912,
-          alt: "Fit Roulette Insights showing 12 demo garments, one logged outfit, and a chart of the closet mix.",
-          caption: "Insights after logging one outfit in the demo closet.",
+          alt: "Fit Roulette Insights showing 12 sample garments, one logged outfit, and a chart of the closet mix.",
+          caption: "Insights after logging one outfit in the sample closet.",
         },
         items: [
-          "Closet editing includes availability and archive states, duplicate warnings, and protection for unsaved changes.",
+          "Closet editing includes availability and archive states, duplicate warnings, and protection for unsaved changes. Pieces sent to the wash wait on a shelf until I mark them clean.",
           "Outfit history supports manual logging and editing, with saved garment snapshots so past outfits don't silently change when the closet does.",
-          "Optional weather context works alongside manual controls and an offline fallback. Location is only requested with consent.",
+          "Optional weather uses the forecast for the hours I'll be out. Without it, the app dresses me for a mild day and says so. Location is only requested with consent.",
           "Read-only insights show closet composition, logged activity, and compatibility coverage without treating a suggested outfit as one actually worn.",
         ],
       },
@@ -419,15 +419,17 @@ export const projects: readonly Project[] = [
         title: "A small annoyance, a substantial project",
         paragraphs: [
           "This is the project I keep coming back to because I use it. The interesting work is often in the small interactions I notice after the original idea already works.",
+          "The picker was tested in simulation, with made-up closets and a year of real weather data from four cities. It hasn't been formally tested with a real closet or on a physical iPhone.",
         ],
       },
     ],
-    cardTags: ["Outfit generation", "PWA", "Local storage"],
+    cardTags: ["Outfit picker", "PWA", "Local storage"],
     technologies: ["HTML", "CSS", "JavaScript", "PWA", "Service Worker", "localStorage"],
     technicalNotes: [
-      "Opt-in weather sends rounded coordinates to Open-Meteo, never wardrobe or outfit-history data. Manual context remains available without location or network access.",
+      "Opt-in weather sends rounded coordinates to Open-Meteo, never wardrobe or outfit-history data. Weather can also be set by hand, without location or network access.",
+      "Learned taste stays off until it predicts my past choices better than the standard picker. It is tested on the device.",
       "Insights are calculated locally. Coverage analysis reports a lower bound if its candidate limit is reached; it does not extrapolate a total.",
-      "Layering supports one optional layer. Physical garment fit and arbitrary layer stacks are not modeled.",
+      "The picker handles a base, a mid layer and an outer layer. Dresses and one-piece outfits don't fit the model, and it doesn't judge physical fit.",
     ],
     links: [
       { label: "Try Fit Roulette", href: "https://crunchybrunch.github.io/fit-roulette/", kind: "demo" },
@@ -440,53 +442,63 @@ export const projects: readonly Project[] = [
     name: "LionLog",
     shortName: "LionLog",
     group: "Personal software",
-    type: "Penn State dining menu browser",
-    status: "Public alpha · In development",
+    type: "Penn State dining plate picker",
+    status: "Public · Version 0.6.0 · In development",
     summary:
-      "An unofficial Penn State dining menu browser that makes it easier to check what's serving and see available nutrition information on a phone.",
+      "An unofficial Penn State dining app. Pick a hall, answer one question about what you don't eat, and it suggests a balanced plate from that day's menu.",
     introduction:
-      "I wanted to check what was serving at the dining hall without digging through several pages on my phone.",
+      "I wanted to check what was serving at the dining hall without digging through several pages on my phone. A list of foods still left the harder question, which is what to put on the plate.",
     editorial: {
       still: "/project-editorials/lion-still.webp",
-      detail: { src: "/project-editorials/lion-detail.webp", width: 710, height: 353 },
+      detail: { src: "/project-editorials/lion-detail.webp", width: 780, height: 446 },
       screenshot: {
-        src: "/project-evidence/lionlog-sample.webp",
-        width: 714,
-        height: 1352,
-        alt: "LionLog's mobile sample dinner menu lists dining stations, serving sizes, protein, and calories alongside a sample-data notice.",
-        caption: "The meal image is an AI-generated illustration. The LionLog screenshot shows its sample dinner menu and example nutrition values.",
+        src: "/project-evidence/lionlog-plate.webp",
+        width: 780,
+        height: 2260,
+        alt: "LionLog on mobile with a drawn plate for a sample dinner: herb roasted chicken from The Grill, and brown rice and roasted broccoli from Grain & Greens. Buttons offer Another plate and Get this plate.",
+        caption: "The meal photo is an AI-generated illustration. The LionLog screenshot shows version 0.6.0 with its sample menu, not a real Penn State menu.",
       },
     },
     sections: [
       {
-        id: "menu-browser",
-        title: "Starting with the menu",
+        id: "starting-with-a-plate",
+        title: "Starting with a plate",
         paragraphs: [
-          "I can filter by dining hall, date, meal, and station. The menu shows the serving size, calories, and protein when those details are available.",
+          "LionLog draws a meal from the day's menu and lists the foods and the counters that serve them. I can ask for another plate, or tap a food to swap it, change the amount or keep it. Get this plate turns the meal into a checklist by counter.",
+          "Nutrition numbers stay hidden until you ask for them. Students who track macros can set exact targets.",
+        ],
+      },
+      {
+        id: "food-rules",
+        title: "What the food rules can't promise",
+        paragraphs: [
+          "Allergy and diet filters check Penn State's labels and the ingredient text, and hide foods with no listed ingredients. The second check is there because some published labels disagree with their own ingredients.",
+          "The filters can't establish that a food is safe. They can't see shared utensils, recipe changes or substitutions, and the app says so wherever an allergy is chosen.",
         ],
       },
       {
         id: "trusting-the-data",
         title: "The harder part is knowing what to show",
         paragraphs: [
-          "A separate workflow reads and validates Penn State's public menus before publishing static snapshots for the app. The browser labels freshness and shows when menu data is unavailable.",
-          "Sample demo is available separately. It uses illustrative menu data so I can try the interface even when there's no fresh publication.",
+          "A separate workflow reads and validates Penn State's public menus before publishing static snapshots for the app. The app labels older menus and shows when menu data is unavailable.",
+          "Sample demo is available separately, under Menu source. It uses illustrative menu data, and the app never switches to it automatically.",
         ],
       },
       {
         id: "where-it-stands",
-        title: "Trying the public alpha",
+        title: "Where it stands",
         paragraphs: [
-          "The alpha is available on GitHub Pages. Menu coverage depends on the latest successful publication. Choose Sample demo to browse when a menu is unavailable.",
-          "LionLog is independent of Penn State and uses public menu pages.",
+          "The app is available on GitHub Pages. Menu coverage depends on the latest successful publication. The plate rules were checked offline against past published menus. It hasn't been tested with first-time students yet, and a dietitian hasn't reviewed it.",
+          "LionLog is independent of Penn State and uses public menu pages. Its plates are general suggestions, not medical advice.",
         ],
       },
     ],
-    cardTags: ["Dining menus", "Nutrition data", "Alpha"],
+    cardTags: ["Dining menus", "Meal suggestions", "Food filters"],
     technologies: ["React", "TypeScript", "Vinext", "Vite", "Zod", "PWA"],
     technicalNotes: [
       "Public-menu HTML is parsed outside the browser app. Snapshots are validated at ingestion and again before static export.",
       "Preparing a snapshot and promoting it to GitHub Pages are separate steps. A failed promotion can leave the previous publication in place.",
+      "Food rules, stations and plates stay on the device. There are no accounts, and nothing is logged as eaten.",
     ],
     links: [
       { label: "Try LionLog", href: "https://crunchybrunch.github.io/lionlog/", kind: "demo" },

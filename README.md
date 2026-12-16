@@ -58,7 +58,7 @@ When the current résumé is approved, place the PDF in `public/` (for example `
 
 ## GitHub Pages
 
-The workflow at `.github/workflows/deploy-pages.yml` builds and deploys the static `out/` directory on every push to `main`.
+The workflow at `.github/workflows/deploy-pages.yml` builds and deploys the static `out/` directory on every push to `main`. It runs the checks in `.github/workflows/checks.yml` (lint and TypeScript) first and stops if they fail. Pull requests run the same checks and never deploy.
 
 1. Create a new repository for this portfolio. Do not reuse an engineering-tool repository.
 2. Initialize this directory as that repository, commit, and push to `main`.

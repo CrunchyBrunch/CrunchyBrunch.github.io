@@ -58,12 +58,12 @@ export default function Home() {
             </article>
             <article>
               <div><h3>Research Intern</h3><p className="timeline-org">NASA Undergraduate Research Internship Program (URIP) · Penn State</p></div>
-              <p className="timeline-copy">I used remote-sensing and ArcGIS data to study flood susceptibility and infrastructure vulnerability, then presented the findings to academic audiences.</p>
+              <p className="timeline-copy">I mapped flood susceptibility in Montpelier, Vermont, using elevation, soil, land cover, hydrology and rainfall data in ArcGIS Pro, then presented preliminary findings at the 2025 URIP symposium.</p>
               <p className="timeline-date">Oct. 2024–Dec. 2025</p>
             </article>
             <article>
-              <div><h3>B.A.E./M.A.E. in Architectural Engineering</h3><p className="timeline-org">Pennsylvania State University, University Park</p></div>
-              <p className="timeline-copy">Structural Option<br />GPA: 3.85 / 4.00<br />Interested in building design, analysis, investigation, and eventually project management.</p>
+              <div><h3>B.A.E. in Architectural Engineering</h3><p className="timeline-org">Pennsylvania State University, University Park</p></div>
+              <p className="timeline-copy">Structural Option, with an intended integrated M.A.E.<br />GPA: 3.85 / 4.00<br />Interested in building design, analysis, investigation, and eventually project management.</p>
               <p className="timeline-date">Expected May 2029</p>
             </article>
           </div>

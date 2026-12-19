@@ -35,6 +35,7 @@ pnpm build:static
 - Profile and link placeholders: `data/site.ts`
 - Project cards and case studies: `data/projects.ts`
 - Homepage sections: `app/page.tsx`
+- Cedar Annex, the fictional building behind the homepage frame and plan check: `data/cedar-annex.ts`, described in `docs/cedar-annex.md`. Run `pnpm test` after changing it.
 - Visual system: `app/globals.css`
 
 Add the confirmed LinkedIn URL, contact email, and résumé path in `data/site.ts`. Keep the visible disabled states until each destination is real; the site intentionally avoids dead links.

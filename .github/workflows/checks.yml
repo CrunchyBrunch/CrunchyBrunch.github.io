@@ -34,3 +34,6 @@ jobs:
 
       - name: TypeScript
         run: pnpm exec tsc --noEmit
+
+      - name: Frame solver and Cedar Annex tests
+        run: pnpm test

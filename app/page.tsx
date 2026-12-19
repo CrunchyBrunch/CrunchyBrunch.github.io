@@ -3,6 +3,8 @@ import { ProjectCard } from "../components/project-card";
 import { Reveal } from "../components/reveal";
 import { SiteFooter } from "../components/site-footer";
 import { SiteHeader } from "../components/site-header";
+import { FrameLab } from "../components/frame-lab";
+import { MismatchHunt } from "../components/mismatch-hunt";
 import { engineeringProjects, personalProjects } from "../data/projects";
 import { siteConfig, withBasePath } from "../data/site";
 
@@ -11,24 +13,36 @@ export default function Home() {
     <>
       <SiteHeader root />
       <main id="content" tabIndex={-1}>
-        <section className="hero" aria-labelledby="hero-title">
-          <Reveal className="hero-copy">
-            <p className="hero-identity">Brooks Estadt <span aria-hidden="true">/</span> Penn State <span aria-hidden="true">/</span> Structures</p>
-            <h1 id="hero-title">Structural engineering.<br /><span>Better tools where they help.</span></h1>
-            <p className="hero-lede">I&apos;m Brooks Estadt, an architectural engineering student at Penn State focused on structures. I also enjoy building software that takes repetitive work out of engineering.</p>
-            <div className="hero-actions" aria-label="Primary actions">
-              <a className="button button-primary" href={withBasePath("/#work")}>Selected work <span aria-hidden="true">↓</span></a>
-              <a className="text-link" href={withBasePath(siteConfig.resumePath)} target="_blank" rel="noreferrer">Résumé <span aria-hidden="true">↗</span></a>
+        <section className="hero hero-annex" aria-labelledby="hero-title">
+          <div className="hero-intro">
+            <div className="hero-copy">
+              <p className="hero-identity">
+                <Image className="hero-avatar" src={withBasePath("/brooks-estadt-avatar.webp")} alt="" width={112} height={112} unoptimized />
+                <span className="hero-identity-text">Brooks Estadt <span aria-hidden="true">/</span> Penn State <span aria-hidden="true">/</span> Structures</span>
+              </p>
+              <h1 id="hero-title">Structural engineering student.<br /><span>I build tools that check the work.</span></h1>
             </div>
-            <p className="hero-availability">
-              <span>Incoming Structural Engineering Intern at Walter P Moore (WPM), NYC office <strong>Summer 2027</strong></span>
-              <span>Expected graduation May 2029</span>
-            </p>
-          </Reveal>
-          <div className="hero-portrait">
-            <Image src={withBasePath("/brooks-estadt-portrait.webp")} alt="Brooks Estadt wearing a navy jacket and light blue shirt" width={800} height={800} unoptimized priority sizes="(max-width: 760px) 176px, (max-width: 1000px) 20vw, 204px" />
-            <span className="portrait-note" aria-hidden="true">This is me. Hi!</span>
+            <div className="hero-aside">
+              <p className="hero-lede">I&apos;m Brooks Estadt, an architectural engineering student at Penn State focused on structures. I build software that takes repetitive work out of engineering and leaves the decisions with the engineer.</p>
+              <div className="hero-actions" aria-label="Primary actions">
+                <a className="button button-primary" href={withBasePath("/#check")}>Find the mistake <span aria-hidden="true">↓</span></a>
+                <a className="text-link" href={withBasePath(siteConfig.resumePath)} target="_blank" rel="noreferrer">Résumé <span aria-hidden="true">↗</span></a>
+              </div>
+              <p className="hero-availability">
+                <span>Incoming Structural Engineering Intern at Walter P Moore (WPM), NYC office <strong>Summer 2027</strong></span>
+                <span>Expected graduation May 2029</span>
+              </p>
+            </div>
           </div>
+          <FrameLab />
+        </section>
+
+        <section className="section-shell hunt-section" id="check" aria-labelledby="check-title">
+          <Reveal className="section-heading">
+            <h2 id="check-title">Find the mistake</h2>
+            <p>Every beam is drawn twice: as a label on the plan and as a row in the schedule. On this plan, one of them doesn&apos;t match.</p>
+          </Reveal>
+          <MismatchHunt />
         </section>
 
         <section className="section-shell work-section" id="work" aria-labelledby="work-title">

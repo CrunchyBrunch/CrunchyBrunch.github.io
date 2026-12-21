@@ -4,6 +4,6 @@
   "description": "Architectural engineering, structural engineering, and practical workflow software.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f4f1ea",
+  "background_color": "#ffffff",
   "theme_color": "#163a57"
 }

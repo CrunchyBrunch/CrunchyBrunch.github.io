@@ -1,0 +1,11 @@
+---
+import Base from "../layouts/Base.astro";
+import "../styles/project.css";
+import { withBasePath } from "../../data/site";
+---
+<Base title="Page not found | Brooks Estadt">
+  <div class="plain-page">
+    <h1>This sheet isn't in the set</h1>
+    <p class="lede">The page may have moved, or the address has a typo. <a href={withBasePath("/")}>Go to the homepage</a> or <a href={withBasePath("/projects/")}>see all projects</a>.</p>
+  </div>
+</Base>

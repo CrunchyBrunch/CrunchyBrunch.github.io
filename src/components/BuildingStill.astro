@@ -1,0 +1,49 @@
+---
+/** The first view of Cedar Annex, drawn at build time. It shows before the live one starts, and without JavaScript. */
+import { levels } from "../../data/cedar-annex";
+import { depth, length } from "../../lib/building";
+import { emitBuilding } from "../../lib/solids";
+import { basis, dot, minus, place, type Camera, type Vec3 } from "../../lib/view";
+
+interface Props { camera: Camera; class?: string }
+const { camera, class: extra } = Astro.props;
+
+const S = 40;
+const b = basis(camera);
+const flat = (p: Vec3) => { const q = minus(p, camera.target); return [dot(q, b.right) * S, -dot(q, b.up) * S] as const; };
+const path = (points: readonly Vec3[]) => `M${points.map((p) => flat(p).map((v) => v.toFixed(0)).join(" ")).join("L")}Z`;
+/** Same turning direction for every shadow piece, so overlaps fill instead of cancelling. */
+const oneWay = (points: Vec3[]) => {
+  const f = points.map(flat);
+  const area = f.reduce((sum, [x, y], i) => { const [x2, y2] = f[(i + 1) % f.length]; return sum + x * y2 - x2 * y; }, 0);
+  return path(area < 0 ? [...points].reverse() : points);
+};
+interface Item { d: string; fill: string }
+const members = new Map<string, { faces: Item[]; at: Vec3; count: number }>();
+const shadow: string[] = [];
+emitBuilding({
+  face(p, q, r, s, n, part) {
+    const middle: Vec3 = [(p[0] + r[0]) / 2, (p[1] + r[1]) / 2, (p[2] + r[2]) / 2];
+    if (part.kind !== "roof" || Math.abs(n[2]) > 0.5) shadow.push(oneWay([p, q, r, s].map((v): Vec3 => [v[0] + v[2] * 0.62, v[1] + v[2] * 0.36, 0])));
+    const key = `${part.kind} ${part.id}`;
+    const member = members.get(key) ?? { faces: [], at: [0, 0, 0] as Vec3, count: 0 };
+    members.set(key, { ...member, at: [member.at[0] + middle[0], member.at[1] + middle[1], member.at[2] + middle[2]], count: member.count + 1 });
+    if (dot(n, b.into) >= -0.01) return;
+    if (part.kind === "roof" && Math.abs(n[2]) < 0.5 && Math.abs(r[2] - p[2]) < 0.05) return;
+    member.faces.push({ d: path([p, q, r, s]), fill: `${part.kind}-${n[2] > 0.5 ? "a" : Math.abs(n[1]) > 0.5 ? "b" : "c"}` });
+  },
+  edge() {},
+}, { steps: 1 });
+// Far members first, by where they stand on the plan; at the same spot, lower ones first.
+const order = [...members.values()].map((m) => ({ faces: m.faces, far: (m.at[0] * b.into[0] + m.at[1] * b.into[1]) / m.count, z: m.at[2] / m.count }))
+  .sort((p, q) => (Math.abs(q.far - p.far) > 0.01 ? q.far - p.far : p.z - q.z));
+const items = order.flatMap((m) => m.faces);
+const slab = (z: number) => path([place(0, 0, z), place(length, 0, z), place(length, depth, z), place(0, depth, z)]);
+const w = camera.spanX * S;
+const h = camera.spanY * S;
+---
+<svg class:list={["still", extra]} viewBox={`${-w / 2} ${-h / 2} ${w} ${h}`} role="img" aria-label="Cedar Annex, a fictional two-storey building frame, five columns long and three deep.">
+  <path class="s" d={shadow.join("")} />
+  <g>{items.map((item) => <path class={item.fill} d={item.d} />)}</g>
+  <path class="g" d={slab(levels.second) + slab(levels.roof)} />
+</svg>

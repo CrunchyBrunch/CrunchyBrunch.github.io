@@ -1,0 +1,58 @@
+---
+import tokens from "../styles/tokens.css?raw";
+import Base from "../layouts/Base.astro";
+import "../styles/project.css";
+import "../styles/design-system.css";
+
+const value = (name: string) => tokens.match(new RegExp(`--${name}: ([^;]+);`))![1];
+const colors = [
+  { name: "paper", job: "The page and the drawing" },
+  { name: "notes", job: "Notes beside the drawing" },
+  { name: "ink", job: "Text" },
+  { name: "ink-soft", job: "Second-level text" },
+  { name: "navy", job: "Something you can press, or the member in question" },
+  { name: "force", job: "A force, a reaction or a mistake" },
+];
+const materials = [
+  { name: "Concrete", key: "concrete" },
+  { name: "Steel", key: "steel" },
+  { name: "Picked", key: "picked" },
+];
+const type = ["title-l", "title-m", "title-s", "text-xl", "text-l", "text-m", "text-s"];
+const space = ["s-1", "s-2", "s-3", "s-4", "s-5", "s-6", "s-7", "s-8", "s-9", "s-10"];
+---
+<Base title="Design system | Brooks Estadt" description="The colors, type and parts this site is built from." hidden>
+  <div class="plain-page">
+    <h1>Design system</h1>
+    <p class="lede">Clean, modern, engineering first. The building is the only loud thing on the page. Every color names something, and the page and the 3D model read the same values.</p>
+
+    <section aria-labelledby="color">
+      <h2 id="color">Color</h2>
+      <ul class="swatches">{colors.map(({ name, job }) => <li><span style={`background:var(--${name})`}></span><b>{name}</b><code>{value(name)}</code><p>{job}</p></li>)}</ul>
+    </section>
+    <section aria-labelledby="material">
+      <h2 id="material">Material</h2>
+      <p>Each solid has four faces: top, front, side and underside.</p>
+      <ul class="materials">{materials.map(({ name, key }) => <li><div>{["top", "front", "side", "under"].map((face) => <span style={`background:var(--${key}-${face})`}></span>)}</div><b>{name}</b></li>)}</ul>
+    </section>
+    <section aria-labelledby="type">
+      <h2 id="type">Type</h2>
+      <p>Hanken Grotesk, regular and medium. Flush left. Figures line up in columns.</p>
+      <ul class="type">{type.map((name) => <li><span>{name}</span><p style={`font-size:var(--${name});font-weight:${name.startsWith("title") ? "var(--medium)" : "var(--regular)"}`}>Fifteen columns, 177.8 kN</p></li>)}</ul>
+    </section>
+    <section aria-labelledby="space">
+      <h2 id="space">Space</h2>
+      <ul class="space">{space.map((name) => <li><span style={`width:var(--${name})`}></span>{value(name)}</li>)}</ul>
+    </section>
+    <section aria-labelledby="parts">
+      <h2 id="parts">Parts</h2>
+      <div class="tool parts">
+        <p class="hero-actions"><button class="button is-main" type="button">Follow the building</button><button class="button" type="button">Show me</button></p>
+        <div class="choices" role="radiogroup" aria-label="Example choice">{["Wall", "Floors", "Frames", "Ground"].map((name, i) => <label><input type="radio" name="example" checked={i === 2} /><span>{name}</span></label>)}</div>
+        <label class="slider"><span>Wind pressure on the wall</span><input type="range" min="0" max="2" step="0.05" value="1" /><output>1.00 kPa</output></label>
+        <table class="table results"><caption>S-501 beam schedule, mm</caption><thead><tr><th scope="col">Mark</th><th scope="col">Width × depth</th></tr></thead><tbody><tr><th scope="row">B3</th><td>300 × 750</td></tr><tr class="is-match"><th scope="row">B1</th><td>300 × 600</td></tr><tr class="is-wrong"><th scope="row">B4</th><td>300 × 450</td></tr></tbody></table>
+        <p class="on-sheet"><button type="button" class="sheet-number"><span>V</span> <b>3.44</b></button><button type="button" class="sheet-number is-checked"><span>V</span> <b>3.65</b></button><button type="button" class="sheet-number is-wrong"><span>M</span> <b>8.52</b></button></p>
+      </div>
+    </section>
+  </div>
+</Base>

@@ -32,6 +32,11 @@ export const levels = {
 /** Normal-weight concrete. A typical value, set for this site. */
 export const concreteModulus = 25e9;
 
+/** Floor masses, kg. Round numbers set for this site; only the free sway after a push uses them. */
+export const floorMass = { second: 210_000, roof: 45_000 } as const;
+/** Share of critical damping. Set for this site. */
+export const dampingRatio = 0.05;
+
 export interface ScheduledSize {
   readonly mark: string;
   /** Width × depth, mm. */

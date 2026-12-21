@@ -1,0 +1,158 @@
+---
+import { execFileSync } from "node:child_process";
+import { join } from "node:path";
+import Base from "../layouts/Base.astro";
+import "../styles/project.css";
+import { concreteModulus, dampingRatio, floorMass, grid, levels } from "../../data/cedar-annex";
+import { centre, columnStates, frequencies, length, pushAt, settle, windForces } from "../../lib/building";
+import { solveFrame, type FrameModel } from "../../lib/frame";
+import { withBasePath } from "../../data/site";
+
+// Everything in the tables is worked out when the site is built, by the same code the homepage runs.
+const E = 25e9;
+const beam = (L: number, I: number, fixedEnds: 1 | 2): FrameModel => ({
+  nodes: [
+    { id: "a", x: 0, y: 0, fixed: [true, true, true] },
+    { id: "m", x: fixedEnds === 1 ? L : L / 2, y: 0 },
+    ...(fixedEnds === 2 ? [{ id: "b", x: L, y: 0, fixed: [true, true, true] as const }] : []),
+  ],
+  members: [
+    { id: "1", from: "a", to: "m", kind: "frame", E, A: 0.18, I },
+    ...(fixedEnds === 2 ? [{ id: "2", from: "m", to: "b", kind: "frame" as const, E, A: 0.18, I }] : []),
+  ],
+});
+const I = (0.3 * 0.6 ** 3) / 12;
+const Ic = 0.4 ** 4 / 12;
+const P = 100e3;
+const h = 4.2;
+const L = 7.8;
+const cantilever = -solveFrame(beam(3, I, 1), [{ node: "m", fy: -P }]).displacements.get("m")![1];
+const fixedBeam = -solveFrame(beam(L, I, 2), [{ node: "m", fy: -P }]).displacements.get("m")![1];
+// Fixed-base portal frame with members that bend but do not stretch.
+const portal = solveFrame({
+  nodes: [
+    { id: "a", x: 0, y: 0, fixed: [true, true, true] }, { id: "b", x: 0, y: h }, { id: "c", x: L, y: h }, { id: "d", x: L, y: 0, fixed: [true, true, true] },
+  ],
+  members: [
+    { id: "ab", from: "a", to: "b", kind: "frame", E, A: 1e3, I: Ic }, { id: "bc", from: "b", to: "c", kind: "frame", E, A: 1e3, I }, { id: "dc", from: "d", to: "c", kind: "frame", E, A: 1e3, I: Ic },
+  ],
+}, [{ node: "b", fx: P }]).displacements.get("b")![0];
+const k = (I / L) / (Ic / h);
+const portalHand = ((P * h ** 3) / (12 * E * Ic)) * ((3 * k + 2) / (6 * k + 1));
+const closed = [
+  { name: "Cantilever, load at the tip", formula: "PL³ ÷ 3EI", hand: (P * 27) / (3 * E * I), solver: cantilever },
+  { name: "Beam fixed at both ends, load in the middle", formula: "PL³ ÷ 192EI", hand: (P * L ** 3) / (192 * E * I), solver: fixedBeam },
+  { name: "Portal frame with fixed bases, pushed at the top", formula: "(Ph³ ÷ 12EIc) × (3k + 2) ÷ (6k + 1)", hand: portalHand, solver: portal },
+];
+
+const push = 300e3;
+const cases = [
+  { name: "Along grids 1 to 5, through the center", loads: pushAt("roof", push, 0, centre.x, centre.y) },
+  { name: "Along grids A to C, through the center", loads: pushAt("roof", 0, push, centre.x, centre.y) },
+  { name: "Along grids A to C, at grid line 5", loads: pushAt("roof", 0, push, length, centre.y) },
+].map((item) => {
+  const u = settle(item.loads);
+  const sum = columnStates(u).reduce((t, c) => [t[0] + c.base[0], t[1] + c.base[1]], [0, 0]);
+  return { ...item, u, base: Math.abs(item.loads[3] ? sum[0] : sum[1]) / 1e3 };
+});
+const output = execFileSync(process.execPath, [join(process.cwd(), "tests/independent/space-frame.mjs")], { encoding: "utf8" });
+const other = [...output.matchAll(/Roof\s+: ux = (\S+) mm, uy = (\S+) mm, rz = (\S+) mrad/g)].map((m) => m.slice(1).map(Number));
+const otherHz = Number(output.match(/Mode 1: f = (\S+) Hz/)![1]);
+const hz = frequencies()[0];
+const second = [
+  { name: "Roof, pushed along grids 1 to 5", mine: cases[0].u[3] * 1e3, theirs: other[0][0], unit: "mm" },
+  { name: "Roof, pushed along grids A to C", mine: cases[1].u[4] * 1e3, theirs: other[1][1], unit: "mm" },
+  { name: "Roof twist, pushed at grid line 5", mine: cases[2].u[5] * 1e3, theirs: other[2][2], unit: "mrad" },
+  { name: "Slowest sway", mine: hz, theirs: otherHz, unit: "Hz" },
+];
+const gap = (a: number, b: number) => { const g = Math.abs(a / b - 1) * 100; return g < 0.0005 ? "none" : `${g.toFixed(g < 0.1 ? 3 : 1)}%`; };
+const wind = windForces({ pressure: 1000, face: "long" });
+const kN = (n: number) => (n / 1e3).toFixed(1);
+---
+<Base title="Check my math | Brooks Estadt" description="Every assumption behind Cedar Annex, the hand calculations, and how the frame solver was tested.">
+  <div class="plain-page">
+    <h1>Check my math</h1>
+    <p class="lede">Cedar Annex is fictional, but its numbers are worked out, not drawn on. Here is what goes in, how it was tested and where it stops being true. The tables on this page are recalculated every time the site is built.</p>
+
+    <section aria-labelledby="goes-in">
+      <h2 id="goes-in">What goes in</h2>
+      <div class="table-scroll"><table class="table">
+        <thead><tr><th scope="col">Item</th><th scope="col">Value</th><th scope="col">Where it comes from</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Grid</th><td>Lines 1 to 5 at {grid.numberSpacing} m, A to C at {grid.letterSpacing} m</td><td>The fictional drawing set, rounded</td></tr>
+          <tr><th scope="row">Second floor</th><td>+{levels.second.toFixed(2)} m</td><td>Sheet S-101</td></tr>
+          <tr><th scope="row">Roof</th><td>+{levels.roof.toFixed(2)} m</td><td>Set for this site</td></tr>
+          <tr><th scope="row">Columns</th><td>400 × 400 mm on the edges, 500 × 500 mm inside</td><td>Sheet S-501</td></tr>
+          <tr><th scope="row">Second-floor beams</th><td>As labelled on the plan, B1 to B6</td><td>Sheet S-101</td></tr>
+          <tr><th scope="row">Roof beams</th><td>Pinned at both ends, so they tie the columns but don't hold them upright</td><td>Set for this site</td></tr>
+          <tr><th scope="row">Concrete stiffness</th><td>E = {concreteModulus / 1e9} GPa, uncracked</td><td>Set for this site</td></tr>
+          <tr><th scope="row">Column bases</th><td>Fixed</td><td>Set for this site</td></tr>
+          <tr><th scope="row">Floors</th><td>Rigid in their own plane</td><td>Set for this site</td></tr>
+          <tr><th scope="row">Floor masses</th><td>{floorMass.second / 1000} t at the second floor, {floorMass.roof / 1000} t at the roof</td><td>Set for this site, used only for the sway</td></tr>
+          <tr><th scope="row">Damping</th><td>{dampingRatio * 100}% of critical</td><td>Set for this site, used only for the sway</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section aria-labelledby="by-hand">
+      <h2 id="by-hand">The wind, by hand</h2>
+      <p>Take 1 kPa on the long wall, 31.2 m wide. Each floor collects the wall from halfway below it to halfway above it.</p>
+      <div class="table-scroll"><table class="table">
+        <thead><tr><th scope="col">Goes to</th><th scope="col">Height of wall</th><th scope="col">Pressure × width × height</th><th scope="col" class="num">Force</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Roof</th><td>3.60 ÷ 2 = {wind.heights.roof.toFixed(2)} m</td><td>1.00 × 31.2 × 1.80</td><td class="num">{kN(wind.force.roof)} kN</td></tr>
+          <tr><th scope="row">Second floor</th><td>4.20 ÷ 2 + 3.60 ÷ 2 = {wind.heights.second.toFixed(2)} m</td><td>1.00 × 31.2 × 3.90</td><td class="num">{kN(wind.force.second)} kN</td></tr>
+          <tr><th scope="row">Foundation, directly</th><td>4.20 ÷ 2 = {wind.heights.ground.toFixed(2)} m</td><td>1.00 × 31.2 × 2.10</td><td class="num">{kN(wind.force.ground)} kN</td></tr>
+          <tr><th scope="row">Whole wall</th><td>7.80 m</td><td>1.00 × 31.2 × 7.80</td><td class="num">{kN(wind.total)} kN</td></tr>
+        </tbody>
+      </table></div>
+      <p>The frames carry the first two rows, {kN(wind.floors)} kN. That is the number the fifteen columns add up to in the Load stage.</p>
+    </section>
+
+    <section aria-labelledby="textbook">
+      <h2 id="textbook">Against the textbook</h2>
+      <p>The frame solver uses the direct stiffness method. For simple cases there is an exact formula to compare with. These use a 300 × 600 mm beam, 400 mm square columns and a 100 kN load. In the portal formula, k is the beam's I ÷ L divided by the column's I ÷ h.</p>
+      <div class="table-scroll"><table class="table">
+        <thead><tr><th scope="col">Case</th><th scope="col">Formula</th><th scope="col" class="num">By formula</th><th scope="col" class="num">By solver</th><th scope="col" class="num">Gap</th></tr></thead>
+        <tbody>{closed.map((row) => <tr><th scope="row">{row.name}</th><td set:html={row.formula.replaceAll("³", "<sup>3</sup>")} /><td class="num">{(row.hand * 1e3).toFixed(3)} mm</td><td class="num">{(row.solver * 1e3).toFixed(3)} mm</td><td class="num">{gap(row.solver, row.hand)}</td></tr>)}</tbody>
+      </table></div>
+    </section>
+
+    <section aria-labelledby="balance">
+      <h2 id="balance">Does it balance?</h2>
+      <p>Whatever is pushed in at the roof has to come out at the ground. Push with 300 kN and add up fifteen column bases.</p>
+      <div class="table-scroll"><table class="table">
+        <thead><tr><th scope="col">Push at the roof</th><th scope="col" class="num">In</th><th scope="col" class="num">Out</th></tr></thead>
+        <tbody>{cases.map((row) => <tr><th scope="row">{row.name}</th><td class="num">300.000 kN</td><td class="num">{row.base.toFixed(3)} kN</td></tr>)}</tbody>
+      </table></div>
+    </section>
+
+    <section aria-labelledby="second-opinion">
+      <h2 id="second-opinion">A second opinion</h2>
+      <p>The homepage treats the building as eight flat frames joined by stiff floors. A separate program models every beam and column in full 3D, with no shared code. It was written from the building's description alone.</p>
+      <div class="table-scroll"><table class="table">
+        <thead><tr><th scope="col">Result</th><th scope="col" class="num">This site</th><th scope="col" class="num">Full 3D</th><th scope="col" class="num">Gap</th></tr></thead>
+        <tbody>{second.map((row) => <tr><th scope="row">{row.name}</th><td class="num">{row.mine.toFixed(3)} {row.unit}</td><td class="num">{row.theirs.toFixed(3)} {row.unit}</td><td class="num">{gap(row.mine, row.theirs)}</td></tr>)}</tbody>
+      </table></div>
+      <p>The small gaps are expected. Flat frames leave out the way a corner column shares its up-and-down movement between two frames, and the way beams twist.</p>
+    </section>
+
+    <section aria-labelledby="stops">
+      <h2 id="stops">Where it stops</h2>
+      <ul class="points">
+        <li>It is a teaching model, not a design. Nothing here is a design value.</li>
+        <li>Real concrete cracks and gets softer. Halve the stiffness and every movement on the page doubles.</li>
+        <li>There is no self-weight, no second-order effect, no foundation movement and no cladding or walls to stiffen it.</li>
+        <li>The wind pressure is one number you choose. It isn't a code pressure, and suction on the far wall is left out.</li>
+        <li>Movement is drawn 150 times larger than it is, and says so.</li>
+        <li>The B4 comparison in the Check stage uses grid line C alone, with an upright load.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="who">
+      <h2 id="who">Who did what</h2>
+      <p>I set the problem and the building, and I'm responsible for what this site claims. Claude Code (Anthropic) wrote the solver and the page under my direction. The full 3D check was written by a second AI agent, Kiro, which didn't see the first solver. Agreement between them is evidence that the arithmetic is right. It doesn't replace an engineer's review, and no engineer has reviewed it yet.</p>
+      <p>The code and tests are <a href="https://github.com/CrunchyBrunch/CrunchyBrunch.github.io">on GitHub</a>. Found something wrong? <a href={withBasePath("/#contact")}>Tell me</a>.</p>
+    </section>
+  </div>
+</Base>

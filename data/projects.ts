@@ -45,11 +45,8 @@ export interface Project {
   readonly leadFigure?: ProjectFigure;
   readonly figures?: readonly ProjectFigure[];
   readonly brandMark?: string;
-  readonly editorial?: {
-    readonly still: string;
-    readonly detail: { readonly src: string; readonly width: number; readonly height: number };
-    readonly screenshot: ProjectFigure;
-  };
+  /** A phone screenshot shown beside the title. */
+  readonly screenshot?: ProjectFigure;
   readonly sections: readonly ProjectSection[];
   readonly cardTags: readonly string[];
   readonly technologies: readonly string[];
@@ -369,16 +366,12 @@ export const projects: readonly Project[] = [
       "Fit Roulette has one outfit waiting when I open it, picked from clothes I already own. I wear it, say why not, or swipe for another. Wardrobe data stays in the browser.",
     introduction:
       "A simple randomizer was a start. Using it regularly gave me a much longer list of things I wanted it to understand, so version 2.0 replaced the randomizer with a picker that scores whole outfits.",
-    editorial: {
-      still: "/project-editorials/fit-still.webp",
-      detail: { src: "/project-editorials/fit-detail.webp", width: 848, height: 374 },
-      screenshot: {
-        src: "/project-evidence/fit-today.webp",
-        width: 880,
-        height: 1912,
-        alt: "Fit Roulette on mobile with a drawn office outfit of a navy polo, khaki chinos and brown dress shoes. Below it are a Wear it button and six reasons to pass, such as Too warm and In the wash.",
-        caption: "The clothing still life is an AI-generated illustration. The screenshot shows version 2.0.0 with its sample closet.",
-      },
+    screenshot: {
+      src: "/project-evidence/fit-today.webp",
+      width: 880,
+      height: 1912,
+      alt: "Fit Roulette on mobile with a drawn office outfit of a navy polo, khaki chinos and brown dress shoes. Below it are a Wear it button and six reasons to pass, such as Too warm and In the wash.",
+      caption: "Version 2.0.0 with its sample closet.",
     },
     sections: [
       {
@@ -448,16 +441,12 @@ export const projects: readonly Project[] = [
       "An unofficial Penn State dining app. Pick a hall, answer one question about what you don't eat, and it suggests a balanced plate from that day's menu.",
     introduction:
       "I wanted to check what was serving at the dining hall without digging through several pages on my phone. A list of foods still left the harder question, which is what to put on the plate.",
-    editorial: {
-      still: "/project-editorials/lion-still.webp",
-      detail: { src: "/project-editorials/lion-detail.webp", width: 780, height: 446 },
-      screenshot: {
-        src: "/project-evidence/lionlog-plate.webp",
-        width: 780,
-        height: 2260,
-        alt: "LionLog on mobile with a drawn plate for a sample dinner: herb roasted chicken from The Grill, and brown rice and roasted broccoli from Grain & Greens. Buttons offer Another plate and Get this plate.",
-        caption: "The meal photo is an AI-generated illustration. The LionLog screenshot shows version 0.6.0 with its sample menu, not a real Penn State menu.",
-      },
+    screenshot: {
+      src: "/project-evidence/lionlog-plate.webp",
+      width: 780,
+      height: 2260,
+      alt: "LionLog on mobile with a drawn plate for a sample dinner: herb roasted chicken from The Grill, and brown rice and roasted broccoli from Grain & Greens. Buttons offer Another plate and Get this plate.",
+      caption: "Version 0.6.0 with its sample menu, not a real Penn State menu.",
     },
     sections: [
       {

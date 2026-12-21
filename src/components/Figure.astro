@@ -1,0 +1,11 @@
+---
+import type { ProjectFigure } from "../../data/projects";
+import { withBasePath } from "../../data/site";
+interface Props { figure: ProjectFigure; eager?: boolean }
+const { figure, eager = false } = Astro.props;
+const wide = figure.width > figure.height;
+---
+<figure class:list={["figure", !wide && "is-tall"]}>
+  <img src={withBasePath(figure.src)} alt={figure.alt} width={figure.width} height={figure.height} loading={eager ? "eager" : "lazy"} decoding="async" />
+  <figcaption>{figure.caption}{" "}<a href={withBasePath(figure.src)} target="_blank" rel="noreferrer" aria-label={`Full-size image: ${figure.alt}`}>Full-size image</a></figcaption>
+</figure>

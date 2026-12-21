@@ -4,12 +4,7 @@ A static personal portfolio for structural-engineering recruiting, career fairs,
 
 ## Local development
 
-Requirements:
-
-- Node.js 22.13 or newer
-- pnpm 11
-
-Install and run:
+Requirements: Node.js 22.23.4 or newer (an even-numbered version) and pnpm 11.
 
 ```powershell
 pnpm install
@@ -18,48 +13,40 @@ pnpm dev
 
 Open `http://localhost:3000/`.
 
-Create the Sites-compatible production build:
+| Command | What it does |
+| --- | --- |
+| `pnpm lint` | ESLint |
+| `pnpm test` | Solver, building and content tests |
+| `pnpm build` | TypeScript check, then the static site in `out/` |
+| `pnpm build:static` | The static site only. The Pages workflow uses this. |
+| `pnpm share-images` | Redraws `public/og/` from the built site. Needs Edge or Chrome. |
 
-```powershell
-pnpm build
-```
+The site is [Astro](https://astro.build/). It builds to plain HTML. The homepage building is TypeScript and WebGL 2 with no framework and no 3D library.
 
-Create the static GitHub Pages export in `out/`:
+## Where things are
 
-```powershell
-pnpm build:static
-```
-
-## Updating content
-
-- Profile and link placeholders: `data/site.ts`
+- Profile and links: `data/site.ts`
 - Project cards and case studies: `data/projects.ts`
-- Homepage sections: `app/page.tsx`
-- Cedar Annex, the fictional building behind the homepage frame and plan check: `data/cedar-annex.ts`, described in `docs/cedar-annex.md`. Run `pnpm test` after changing it.
-- Visual system: `app/globals.css`
+- Homepage: `src/pages/index.astro`. The five stages: `src/components/Building.astro`
+- Cedar Annex, the fictional building: `data/cedar-annex.ts`, described in `docs/cedar-annex.md`. Run `pnpm test` after changing it.
+- Solver and geometry: `lib/`. Live view and controls: `src/scripts/`
+- Styles: `src/styles/`
 
-Add the confirmed LinkedIn URL, contact email, and résumé path in `data/site.ts`. Keep the visible disabled states until each destination is real; the site intentionally avoids dead links.
+## Visual design
 
-## Visual design and review
+The rules and their reasons are in `docs/design-system.md`. Every value is in `src/styles/tokens.css`, which the page and the 3D model both read. `/design-system/` shows the system live; it is not linked or indexed.
 
-Use OpenAI’s Frontend Skill (`frontend-skill`) for composition and hierarchy. Use OpenAI Product Design for reference gathering, comparing alternatives and visual QA. The user-level install reviewed for this portfolio includes the original OpenAI skill and Product Design 0.1.56. Taste Skill 2.5.1 (`design-taste-frontend`, source revision `952435f`) is supplementary guidance for typography, spacing and inspecting rendered pages. These are authoring tools. The portfolio builds using its own dependencies.
+In short: one family (Hanken Grotesk) in two weights, flush left, on white. Color names a thing: warm gray is concrete, gray-blue is steel, rust is a force or a mistake, navy is a control or the member in question. Text never animates in, and the building moves only because of a force or the visitor.
 
-For the two personal software studies, start with the app’s actual interface and its own v1.0.0 toolkit under `design/brand/` in the corresponding repository. Use the portfolio’s cream canvas, navy actions, existing copy and approved SVG marks. The editorial still lifes in `public/project-editorials/` are generated illustrations of demo garments and a sample meal. The interface excerpts are crops of the full, authentic screenshots in `public/project-evidence/`. Keep each crop, caption and full-image destination together when refreshing an example.
-
-For meaningful frontend changes:
-
-1. Capture the existing local page at desktop and phone widths with the same content and browser zoom. For changes to art direction, render alternatives with the actual copy and assets.
-2. Open the screenshots side by side. Inspect the first viewport and scroll through the changed content. Check hierarchy, line breaks, image crops and legibility at actual size. Record the selected treatment and any correction the comparison prompted.
-3. Capture the implementation again at the same widths. Check the narrowest supported layout, keyboard focus, image alternatives, reduced motion and link destinations. Compare an unaffected page when changing a shared component. Keep review screenshots outside the public export.
-4. Run lint, TypeScript, the production build and the Pages static export. Verify the selected local preview after the builds.
+Keep each screenshot, its caption and its full-size link together when refreshing an example. For visible changes, check a desktop and a phone width, the keyboard, reduced motion, and the page with JavaScript off.
 
 ## Résumé
 
-When the current résumé is approved, place the PDF in `public/` (for example `public/brooks-estadt-resume.pdf`), set `resumePath` in `data/site.ts`, and replace the disabled résumé controls with links that use that value.
+The résumé is `public/brooks-estadt-resume.pdf`. To replace it, keep the same file name, or change `resumePath` in `data/site.ts`.
 
 ## GitHub Pages
 
-The workflow at `.github/workflows/deploy-pages.yml` builds and deploys the static `out/` directory on every push to `main`. It runs the checks in `.github/workflows/checks.yml` (lint and TypeScript) first and stops if they fail. Pull requests run the same checks and never deploy.
+The workflow at `.github/workflows/deploy-pages.yml` builds and deploys the static `out/` directory on every push to `main`. It runs the checks in `.github/workflows/checks.yml` (lint, TypeScript and tests) first and stops if they fail. Pull requests run the same checks and never deploy.
 
 1. Create a new repository for this portfolio. Do not reuse an engineering-tool repository.
 2. Initialize this directory as that repository, commit, and push to `main`.

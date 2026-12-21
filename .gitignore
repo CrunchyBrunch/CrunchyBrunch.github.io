@@ -11,10 +11,13 @@
 # testing
 /coverage
 
-# next.js
+# build output
+/.astro/
+/out/
+
+# left over from the previous framework
 /.next/
 /.vinext/
-/out/
 
 # misc
 .DS_Store

@@ -1,0 +1,71 @@
+/*
+ * The design system's one source of values. The page, the build-time drawing and the live
+ * 3D model all read these. Rules and reasons: docs/design-system.md.
+ */
+:root {
+  /* Ground. Neutral, so color can mean something. */
+  --paper: #ffffff;
+  --notes: #f6f5f2;
+  --fill: #e9e7e1;
+  --line: #dedbd4;
+  --line-strong: #a5a196;
+
+  /* Text and controls */
+  --ink: #152029;
+  --ink-soft: #55616b;
+  --ink-out: #6d747a;
+  --navy: #163a57;
+  --navy-deep: #0e2a40;
+  --navy-tint: #e6ecf0;
+
+  /* Force: loads, results of loads, and mistakes. Nothing else is this color. */
+  --force: #bf4318;
+
+  /* Concrete */
+  --concrete-top: #fbfaf6;
+  --concrete-front: #e7e3da;
+  --concrete-side: #d0cbbf;
+  --concrete-under: #b5afa2;
+  /* Steel */
+  --steel-top: #8ea6b8;
+  --steel-front: #6f8ba0;
+  --steel-side: #557289;
+  --steel-under: #43596b;
+  /* The member in question */
+  --picked-top: #2f5b7e;
+  --picked-front: #1d4869;
+  --picked-side: #163a57;
+  --picked-under: #0e2a40;
+
+  --edge: #2a3640;
+  --shadow: #edeae4;
+
+  /* Type. One family, two weights. */
+  --font: "Hanken Grotesk Variable", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --regular: 400;
+  --medium: 560;
+  --text-s: 0.875rem;
+  --text-m: 1rem;
+  --text-l: 1.125rem;
+  --text-xl: 1.375rem;
+  --title-s: clamp(1.5rem, 2vw, 1.75rem);
+  --title-m: clamp(1.75rem, 2.8vw, 2.5rem);
+  --title-l: clamp(2.375rem, 4vw, 3.5625rem);
+
+  /* Space: multiples of 8, with 4 and 12 for tight fits. */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --s-10: 144px;
+
+  --radius: 3px;
+  --measure: 38rem;
+  --page: 1296px;
+  --margin: max(clamp(20px, 4.5vw, 64px), calc((100vw - var(--page)) / 2));
+}

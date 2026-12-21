@@ -6,9 +6,9 @@ export const siteConfig = {
   resumePath: "/brooks-estadt-resume.pdf",
 } as const;
 
-export const publicSiteUrl = process.env.NEXT_PUBLIC_SITE_URL || null;
-export const siteBasePath = process.env.SITE_BASE_PATH?.replace(/\/$/, "") || "";
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
+/** Add the repository base path, when there is one, to a path on this site. */
 export function withBasePath(path: string): string {
-  return path.startsWith("/") ? `${siteBasePath}${path}` : path;
+  return path.startsWith("/") ? `${base}${path}` : path;
 }

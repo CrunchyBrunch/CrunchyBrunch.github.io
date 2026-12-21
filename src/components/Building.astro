@@ -27,9 +27,6 @@ const stages = [
 <div class="building" data-building>
   <div class="hero" data-stage="hero">
     <h1><span>Structural engineering student.</span> <span>I build tools that check the work.</span></h1>
-    <dl class="hero-facts">
-      <div><dt>Next</dt><dd>Structural Engineering Intern at Walter P Moore, NYC office, summer 2027</dd></div>
-    </dl>
     <div class="hero-side">
       <p>I'm Brooks Estadt, an architectural engineering student at Penn State focused on structures. I build software that takes repetitive work out of engineering and leaves the decisions with the engineer.</p>
       <p class="hero-actions">
@@ -37,6 +34,9 @@ const stages = [
         <a class="button" href={withBasePath(siteConfig.resumePath)} target="_blank" rel="noreferrer">Résumé</a>
       </p>
     </div>
+    <dl class="hero-facts">
+      <div><dt>Next</dt><dd>Structural Engineering Intern at Walter P Moore, NYC office, summer 2027</dd></div>
+    </dl>
   </div>
 
   <div class="stand">
@@ -65,7 +65,7 @@ const stages = [
         ))}
       </div>
       <p class="tool-result" data-measure-result aria-live="polite">Close a caliper until it touches the steel.</p>
-      <table class="shapes">
+      <table class="table shapes">
         <caption>Eight invented shapes, mm</caption>
         <thead><tr><th scope="col">Shape</th><th scope="col">Depth</th><th scope="col">Width</th><th scope="col">Flange</th></tr></thead>
         <tbody data-shapes>
@@ -135,7 +135,7 @@ const stages = [
     <h2 id="draw-title">Put the results on the drawing</h2>
     <p>This is grid line C with the wind on the short wall. A right answer copied wrong is a wrong drawing, and one number changed on its way from the calculation to the sheet. Find it on the drawing.</p>
     <div class="tool" data-draw>
-      <table class="results">
+      <table class="table results">
         <caption>Calculation, at the column bases</caption>
         <thead><tr><th scope="col">Grid</th><th scope="col">V, kN</th><th scope="col">M, kN·m</th></tr></thead>
         <tbody>
@@ -155,7 +155,7 @@ const stages = [
     <h2 id="check-title">Find the mistake</h2>
     <p>Every beam is drawn twice: as a label on the plan and as a row in the schedule. On this plan, one of them doesn't match.</p>
     <div class="tool" data-check>
-      <table class="results">
+      <table class="table results">
         <caption>S-501 beam schedule, mm</caption>
         <thead><tr><th scope="col">Mark</th><th scope="col">Width × depth</th><th scope="col">Top bars</th><th scope="col">Bottom bars</th></tr></thead>
         <tbody>{beamSchedule.map((beam) => <tr data-mark={beam.mark}><th scope="row">{beam.mark}</th><td>{formatSize(beam)}</td><td>{beam.top}</td><td>{beam.bottom}</td></tr>)}</tbody>

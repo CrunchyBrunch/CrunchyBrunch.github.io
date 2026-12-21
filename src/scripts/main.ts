@@ -17,6 +17,11 @@ const stand = find(".stand");
 const canvas = find<HTMLCanvasElement>("[data-canvas]");
 const scene = Scene.create(canvas, find("[data-labels]"));
 
+// Sliders show how far along they are.
+const fill = (input: HTMLInputElement) => input.style.setProperty("--at", `${((Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min))) * 100}%`);
+const ranges = all<HTMLInputElement>('input[type="range"]');
+root.addEventListener("input", () => ranges.forEach(fill));
+
 // Shared choices ---------------------------------------------------------
 const wind: WindState = { face: "long", pressure: 1000, offset: 0 };
 type PathStep = "wall" | "floors" | "frames" | "ground";
@@ -117,6 +122,7 @@ const standIsSet = () => { const r = stand.getBoundingClientRect(); return r.top
       inputs.get(key)!.setAttribute("aria-valuetext", touched.has(key) ? `${gap[key]} mm, touching` : `${gap[key]} mm, not touching yet`);
     }
     drawing.innerHTML = sectionMarkup(gap);
+    inputs.forEach(fill);
     const matches = rank(measured);
     const some = touched.size > 0;
     matches.forEach((match, i) => {
@@ -311,7 +317,7 @@ if (scene) {
   hint.textContent += " Grab it and pull.";
   scene.onPull = ({ force, roof, held }) => {
     hintUsed = true;
-    if (held && force > 500) hint.textContent = `${Math.round(force / 1e3)} kN moves this corner ${(roof * 1e3).toFixed(1)} mm. Drawn 150 times larger.`;
+    if (held && force > 500) hint.textContent = `${Math.round(force / 1e3)} kN moves this point ${(roof * 1e3).toFixed(1)} mm. Drawn 150 times larger.`;
     else if (!held) hint.textContent = "Let go, and it sways about three times a second. Real time.";
     note.classList.add("is-reading");
   };
@@ -325,6 +331,7 @@ window.addEventListener("resize", queue);
 clampOffset();
 describe();
 fillDraw();
+ranges.forEach(fill);
 refresh();
 follow();
 

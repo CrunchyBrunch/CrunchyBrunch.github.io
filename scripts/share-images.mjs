@@ -21,7 +21,7 @@ const save = async (name) => {
 
 await page.open(`${site.url}/`, 0);
 await page.run(`
-  document.head.insertAdjacentHTML("beforeend", "<style>.site-header,.hero-side,.hero-facts,.pull-note,.stage-nav{display:none!important}.hero{padding-top:44px!important}.hero h1{font-size:76px!important}.region-hero{left:14%!important;right:1%!important;top:31%!important;bottom:1%!important}.stand{height:630px!important}.who{position:absolute;left:64px;bottom:44px;font:400 30px 'Routed Gothic';color:#171d52;z-index:9}</style>");
+  document.head.insertAdjacentHTML("beforeend", "<style>.site-header,.hero-side,.hero-facts,.pull-note,.stage-nav{display:none!important}.hero{display:block!important;padding-top:52px!important}.hero h1{font-size:62px!important}.region-hero{left:8%!important;right:3%!important;top:29%!important;bottom:4%!important}.stand{height:630px!important}.who{position:absolute;left:58px;bottom:44px;font-size:26px;z-index:9}</style>");
   document.body.insertAdjacentHTML("beforeend", "<p class=who>Brooks Estadt</p>");
   window.dispatchEvent(new Event("resize"));
   await document.fonts.ready;
@@ -35,9 +35,9 @@ for (const project of projects) {
   await page.open(`${site.url}/projects/${project.slug}/`, 200);
   await page.run(`
     const name = ${JSON.stringify(project.name)};
-    document.body.innerHTML = '<div style="position:fixed;inset:0;background:#f4f5fc;display:grid;grid-template-columns:${tall ? "1fr 330px" : "430px 1fr"};gap:48px;padding:56px 0 0 64px;color:#171d52;font-family:Routed Gothic">'
-      + '<div style="display:flex;flex-direction:column;justify-content:space-between;padding-bottom:48px"><p style="font-size:${tall ? 96 : 58}px;line-height:1;letter-spacing:-0.04em;margin:0">' + name.replace("&", "&amp;") + '</p><p style="font-size:30px;margin:0">Brooks Estadt</p></div>'
-      + '<div style="overflow:hidden;border:2px solid #2230b4;border-width:2px 0 0 2px;background:#fff"><img src="${site.url}${picture.src}" style="${tall ? "width:330px" : "height:640px;width:auto;max-width:none"};display:block;border:0"></div></div>';
+    document.body.innerHTML = '<div style="position:fixed;inset:0;background:var(--paper);display:grid;grid-template-columns:${tall ? "1fr 330px" : "430px 1fr"};gap:48px;padding:56px 0 0 64px;color:var(--ink)">'
+      + '<div style="display:flex;flex-direction:column;justify-content:space-between;padding-bottom:48px"><p style="font-size:${tall ? 88 : 54}px;line-height:1.04;letter-spacing:-0.035em;font-weight:var(--medium);margin:0">' + name.replace("&", "&amp;") + '</p><p style="font-size:26px;margin:0">Brooks Estadt</p></div>'
+      + '<div style="overflow:hidden;border:1px solid var(--line-strong);border-width:1px 0 0 1px;background:var(--paper)"><img src="${site.url}${picture.src}" style="${tall ? "width:330px" : "height:640px;width:auto;max-width:none"};display:block;border:0"></div></div>';
     await Promise.all([...document.images].map((image) => image.decode()));
     await document.fonts.ready;
   `);

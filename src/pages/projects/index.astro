@@ -11,7 +11,7 @@ const groups = [{ title: "Engineering tools", list: engineeringProjects }, { tit
     {groups.map(({ title, list }) => (
       <section>
         <h2>{title}</h2>
-        <ul class="project-list" style="max-width:none">{list.map((project) => <li><h3><a href={withBasePath(`/projects/${project.slug}/`)}>{project.name}</a></h3><p>{project.summary}</p></li>)}</ul>
+        <ul class="project-list">{list.map((project) => <li><h3><a href={withBasePath(`/projects/${project.slug}/`)}>{project.name}</a></h3><p>{project.summary}</p></li>)}</ul>
       </section>
     ))}
   </div>

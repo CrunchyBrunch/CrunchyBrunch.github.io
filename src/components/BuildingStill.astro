@@ -30,7 +30,7 @@ emitBuilding({
     members.set(key, { ...member, at: [member.at[0] + middle[0], member.at[1] + middle[1], member.at[2] + middle[2]], count: member.count + 1 });
     if (dot(n, b.into) >= -0.01) return;
     if (part.kind === "roof" && Math.abs(n[2]) < 0.5 && Math.abs(r[2] - p[2]) < 0.05) return;
-    member.faces.push({ d: path([p, q, r, s]), fill: n[2] > 0.5 ? "a" : Math.abs(n[1]) > 0.5 ? "b" : "c" });
+    member.faces.push({ d: path([p, q, r, s]), fill: `${part.kind}-${n[2] > 0.5 ? "a" : Math.abs(n[1]) > 0.5 ? "b" : "c"}` });
   },
   edge() {},
 }, { steps: 1 });
@@ -47,9 +47,3 @@ const h = camera.spanY * S;
   <g>{items.map((item) => <path class={item.fill} d={item.d} />)}</g>
   <path class="g" d={slab(levels.second) + slab(levels.roof)} />
 </svg>
-<style is:global>
-  .still { width: 100%; height: 100%; overflow: visible; }
-  .still path { stroke: #2230b4; stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-  .still .a { fill: #fff; } .still .b { fill: #e9ebfb; } .still .c { fill: #d3d7f5; }
-  .still .s { fill: #dfe2f3; stroke: none; } .still .g { fill: #4a58e8; fill-opacity: 0.08; stroke: none; }
-</style>

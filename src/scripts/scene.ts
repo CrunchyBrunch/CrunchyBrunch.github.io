@@ -19,11 +19,19 @@ const hex = (value: string, alpha = 1): Rgba => [
 ];
 const fade = (color: Rgba, alpha: number): Rgba => [color[0], color[1], color[2], color[3] * alpha];
 
-const INK = hex("#2230b4");
-const RED = hex("#dc2a1b");
-const PAPER = { top: hex("#ffffff"), front: hex("#e9ebfb"), side: hex("#d3d7f5"), under: hex("#bcc2ee") };
-const MARKED = { top: hex("#5a68ee"), front: hex("#3a48d8"), side: hex("#2a37bf"), under: hex("#2230b4") };
-const WRONG = { top: hex("#f0594b"), front: hex("#dc2a1b"), side: hex("#c02012"), under: hex("#a81a0e") };
+/** Colors come from src/styles/tokens.css, so the model and the page can't drift apart. */
+const styles = getComputedStyle(document.documentElement);
+const token = (name: string) => hex(styles.getPropertyValue(`--${name}`).trim());
+const material = (name: string) => ({ top: token(`${name}-top`), front: token(`${name}-front`), side: token(`${name}-side`), under: token(`${name}-under`) });
+const EDGE = token("edge");
+const NAVY = token("navy");
+const FORCE = token("force");
+const SETTING = token("line-strong");
+const SHADOW = token("shadow");
+const CONCRETE = material("concrete");
+const STEEL = material("steel");
+const PICKED = material("picked");
+const WRONG = { top: FORCE, front: FORCE, side: FORCE, under: FORCE };
 
 export interface Pose extends Camera {
   readonly cutZ: number;
@@ -214,17 +222,17 @@ export class Scene {
     for (const buffer of Object.values(buffers)) buffer.length = 0;
     const u = this.sway.u as unknown as Floors;
     const px = this.dpr;
-    const line = (width < 700 ? 1.15 : 1.5) * px;
+    const line = (width < 700 ? 0.85 : 1) * px;
     const labels: Label[] = [];
 
     this.drawGround(labels, line);
-    const paletteOf = (part: Part) => (part.kind === "beam" && part.id === this.wrong ? WRONG : part.kind === "roof" && part.id === this.marked ? MARKED : PAPER);
+    const paletteOf = (part: Part) => (part.kind === "beam" && part.id === this.wrong ? WRONG : part.kind !== "roof" ? CONCRETE : part.id === this.marked ? PICKED : STEEL);
     const states = emitBuilding({
       face: (a, b, c, d, n, part) => {
         const palette = paletteOf(part);
         buffers.solid.quad(a, b, c, d, n[2] > 0.5 ? palette.top : n[2] < -0.5 ? palette.under : Math.abs(n[1]) > 0.5 ? palette.front : palette.side);
       },
-      edge: (a, b, part) => buffers.edges.add(a, b, part.kind === "beam" && part.id === this.wrong ? hex("#7d1108") : INK, part.kind === "roof" ? line * 0.62 : line),
+      edge: (a, b, part) => buffers.edges.add(a, b, EDGE, part.kind === "roof" ? line * 0.7 : line),
     }, { u, magnify: MAGNIFY, steps: STEPS });
 
     this.drawFloors(u);
@@ -237,7 +245,7 @@ export class Scene {
     this.renderer.render({
       basis: this.view.basis, target: this.view.target, scale: this.view.scale * px,
       origin: [this.view.ox * px, this.view.oy * px],
-      cutZ: pose.cutZ, cutY: pose.cutY, ink: INK, shadow: hex("#dfe2f3", pose.shadow),
+      cutZ: pose.cutZ, cutY: pose.cutY, ink: EDGE, shadow: fade(SHADOW, pose.shadow),
     }, buffers);
 
     this.drawTitles(labels);
@@ -248,7 +256,7 @@ export class Scene {
   private drawGround(labels: Label[], line: number): void {
     const a = this.pose.setting;
     if (a < 0.02) return;
-    const color = fade(INK, 0.42 * a);
+    const color = fade(SETTING, a);
     const { el } = this.pose;
     // Setting-out lines lie on the ground, or hang at the cut when the drawing turns into a plan.
     const z = el > 60 ? levels.second : 0;
@@ -257,11 +265,11 @@ export class Scene {
     const bubble = 11;
     grid.numbers.forEach((number, i) => {
       if (el < 8) {
-        this.buffers.ground.add(place(xs[i], depth, -0.3), place(xs[i], depth, levels.roof + 1.6), color, line * 0.6, dash);
+        this.buffers.ground.add(place(xs[i], depth, -0.3), place(xs[i], depth, levels.roof + 1.6), color, line * 0.9, dash);
         labels.push({ text: number, at: place(xs[i], depth, levels.roof + 1.6), className: "bubble", dy: -bubble, alpha: a });
       } else {
         const top = el > 60;
-        this.buffers.ground.add(place(xs[i], -overhang * (top ? 1 : 0.4), z), place(xs[i], depth + overhang * (top ? 0.4 : 1), z), color, line * 0.6, dash);
+        this.buffers.ground.add(place(xs[i], -overhang * (top ? 1 : 0.4), z), place(xs[i], depth + overhang * (top ? 0.4 : 1), z), color, line * 0.9, dash);
         const at = place(xs[i], top ? -overhang : depth + overhang, z);
         labels.push({ text: number, at, className: "bubble", dy: top ? -bubble : bubble * 0.6, alpha: a });
       }
@@ -269,7 +277,7 @@ export class Scene {
     if (el < 8) return;
     grid.letters.forEach((letter, j) => {
       const left = el > 60;
-      this.buffers.ground.add(place(left ? -overhang : -overhang * 0.4, ys[j], z), place(length + (left ? overhang * 0.4 : overhang), ys[j], z), color, line * 0.6, dash);
+      this.buffers.ground.add(place(left ? -overhang : -overhang * 0.4, ys[j], z), place(length + (left ? overhang * 0.4 : overhang), ys[j], z), color, line * 0.9, dash);
       labels.push({ text: letter, at: place(left ? -overhang : length + overhang, ys[j], z), className: "bubble", dx: left ? -bubble : bubble * 0.8, alpha: a });
     });
   }
@@ -293,28 +301,27 @@ export class Scene {
         const [dx, dy] = pointMotion(u, level, x, y);
         return place(x + MAGNIFY * dx, y + MAGNIFY * dy, z);
       };
-      this.buffers.glass.quad(corner(0, 0), corner(length, 0), corner(length, depth), corner(0, depth), hex("#4a58e8", (level === "roof" ? 0.07 : 0.13) * a));
+      this.buffers.glass.quad(corner(0, 0), corner(length, 0), corner(length, depth), corner(0, depth), fade(NAVY, (level === "roof" ? 0.035 : 0.06) * a));
     }
   }
 
-  /** An arrow in space: a stem and a four-sided point. */
+  /** An arrow in space. Its head is flat and always faces the viewer, as on a drawing. */
   private arrow(tail: Vec3, tip: Vec3, color: Rgba, width: number, head: number): void {
     const d = minus(tip, tail);
     const L = Math.hypot(...d);
     if (L < 1e-3) return;
     const e: Vec3 = [d[0] / L, d[1] / L, d[2] / L];
-    const size = Math.min(head, L * 0.6);
+    const v = this.view.basis.into;
+    const across: Vec3 = [e[1] * v[2] - e[2] * v[1], e[2] * v[0] - e[0] * v[2], e[0] * v[1] - e[1] * v[0]];
+    // Seen end-on an arrow shortens, so its head shortens less to stay readable.
+    const seen = Math.hypot(...across);
+    if (seen < 0.05) return;
+    const size = Math.min(head / Math.max(seen, 0.55), L * 0.7);
+    const r = head * 0.3 / seen;
     const neck: Vec3 = [tip[0] - e[0] * size, tip[1] - e[1] * size, tip[2] - e[2] * size];
-    this.buffers.markLines.add(tail, neck, color, width * this.dpr);
-    const s: Vec3 = Math.abs(e[2]) > 0.9 ? [1, 0, 0] : [-e[1], e[0], 0];
-    const t: Vec3 = [e[1] * s[2] - e[2] * s[1], e[2] * s[0] - e[0] * s[2], e[0] * s[1] - e[1] * s[0]];
-    const r = size * 0.34;
-    const ring = ([[1, 0], [0, 1], [-1, 0], [0, -1]] as const).map(([p, q]): Vec3 => [neck[0] + (s[0] * p + t[0] * q) * r, neck[1] + (s[1] * p + t[1] * q) * r, neck[2] + (s[2] * p + t[2] * q) * r]);
-    for (let i = 0; i < 4; i++) {
-      this.buffers.marks.triangle(ring[i], ring[(i + 1) % 4], tip, color);
-      this.buffers.marks.triangle(ring[(i + 1) % 4], ring[i], neck, color);
-      this.buffers.marks.triangle(tip, ring[(i + 1) % 4], ring[i], color);
-    }
+    const side = (k: number): Vec3 => [neck[0] + across[0] * r * k, neck[1] + across[1] * r * k, neck[2] + across[2] * r * k];
+    this.buffers.markLines.add(tail, [neck[0] + e[0] * size * 0.3, neck[1] + e[1] * size * 0.3, neck[2] + e[2] * size * 0.3], color, width * this.dpr);
+    this.buffers.marks.triangle(side(1), side(-1), tip, color);
   }
 
   private drawWall(): void {
@@ -331,7 +338,7 @@ export class Scene {
         const gap = 0.55;
         const tip = face === "long" ? place(s, depth + gap, z) : place(length + gap, s, z);
         const tail = face === "long" ? place(s, depth + gap + reach, z) : place(length + gap + reach, s, z);
-        this.arrow(tail, tip, fade(RED, a), 1.6, 0.8);
+        this.arrow(tail, tip, fade(FORCE, a), 1.5, 0.78);
       }
     }
   }
@@ -349,7 +356,7 @@ export class Scene {
       const base = [x + MAGNIFY * dx, y + MAGNIFY * dy] as const;
       const tip = face === "long" ? place(base[0], base[1] + 0.3, z - 0.15) : place(base[0] + 0.3, base[1], z - 0.15);
       const tail = face === "long" ? place(base[0], base[1] + 0.3 + reach, z - 0.15) : place(base[0] + 0.3 + reach, base[1], z - 0.15);
-      this.arrow(tail, tip, fade(RED, a), 4, 1.15);
+      this.arrow(tail, tip, fade(FORCE, a), 4, 1.15);
       labels.push({ text: `${(force / 1e3).toFixed(1)} kN`, at: tail, className: "force", dy: 14, alpha: a });
     }
   }
@@ -358,7 +365,7 @@ export class Scene {
     const a = this.layerNow.moments;
     const alongY = this.wind.face === "long";
     const scale = 2 / 40e3;
-    const color = hex("#3a48d8", 0.3 * a);
+    const color = fade(NAVY, 0.24 * a);
     for (const state of states) {
       const path = columnPath(state, u, MAGNIFY, STEPS);
       const [m0, m1, m2] = alongY ? state.momentsY : state.momentsX;
@@ -371,8 +378,8 @@ export class Scene {
         const sp = shift(p, at(i - 1, upper));
         const sq = shift(q, at(i, upper));
         this.buffers.glass.quad(p, q, sq, sp, color);
-        this.buffers.markLines.add(sp, sq, fade(INK, 0.8 * a), 1.2 * this.dpr);
-        if (i === STEPS + 1) this.buffers.markLines.add(shift(p, at(STEPS, false)), sp, fade(INK, 0.8 * a), 1.2 * this.dpr);
+        this.buffers.markLines.add(sp, sq, fade(NAVY, 0.9 * a), 1.2 * this.dpr);
+        if (i === STEPS + 1) this.buffers.markLines.add(shift(p, at(STEPS, false)), sp, fade(NAVY, 0.9 * a), 1.2 * this.dpr);
       }
     }
   }
@@ -387,7 +394,7 @@ export class Scene {
       const e = [state.base[0] / force, state.base[1] / force];
       const start = 0.35;
       const tip = place(state.x + e[0] * (start + reach), state.y + e[1] * (start + reach), 0.05);
-      this.arrow(place(state.x + e[0] * start, state.y + e[1] * start, 0.05), tip, fade(RED, a), 2.6, 0.7);
+      this.arrow(place(state.x + e[0] * start, state.y + e[1] * start, 0.05), tip, fade(FORCE, a), 2.6, 0.7);
       if (this.rect.w > 460) labels.push({ text: (Math.abs(state.base[this.wind.face === "long" ? 1 : 0]) / 1e3).toFixed(1), at: place(state.x, state.y, 0), className: "reaction", dx: 0, dy: 13, alpha: a });
     }
   }
@@ -406,7 +413,7 @@ export class Scene {
     const force = Math.hypot(p.fx, p.fy);
     if (force < 500) return;
     const { from, to } = this.pullEnds(u);
-    this.arrow(from, to, RED, 4, 1.1);
+    this.arrow(from, to, FORCE, 3.5, 1.1);
     const [ax, ay] = this.project(from);
     const [bx, by] = this.project(to);
     const L = Math.hypot(bx - ax, by - ay) || 1;

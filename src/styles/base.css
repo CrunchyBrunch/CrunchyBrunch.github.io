@@ -1,0 +1,67 @@
+/*
+ * A whiteprint: the violet-blue line copies that drawing sets were issued on.
+ * One pen for lettering and structure. Red only for forces and mistakes.
+ */
+:root {
+  --sheet: #f4f5fc;
+  --white: #ffffff;
+  --text: #171d52;
+  --soft: #4b5284;
+  --ink: #2230b4;
+  --tint: #e4e7fa;
+  --rule: #b9bfe6;
+  --red: #d02617;
+  --lettering: "Routed Gothic", "Barlow", "DIN Alternate", "Avenir Next", system-ui, sans-serif;
+  --reading: "Atkinson Hyperlegible Next Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --margin: max(clamp(20px, 5vw, 72px), calc((100vw - 1360px) / 2));
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--sheet); color: var(--text); font-family: var(--reading); font-size: 1.0625rem; line-height: 1.55; }
+main:focus { outline: none; }
+[hidden] { display: none !important; }
+h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote, table { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+img, svg, canvas { display: block; max-width: 100%; }
+img { height: auto; }
+a { color: var(--ink); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+::selection { background: var(--ink); color: var(--white); }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+
+h1, h2, h3 { font-family: var(--lettering); font-weight: 400; line-height: 1.06; letter-spacing: -0.035em; text-wrap: balance; }
+h2 { font-size: clamp(2.1rem, 3.6vw, 3.25rem); }
+h3 { font-size: 1.5rem; line-height: 1.15; }
+.lettering { font-family: var(--lettering); font-size: 1.0625rem; line-height: 1.3; }
+.soft { color: var(--soft); }
+
+.skip-link { position: fixed; z-index: 20; top: 10px; left: 10px; padding: 10px 16px; background: var(--ink); color: var(--white); transform: translateY(-200%); }
+.skip-link:focus { transform: none; }
+
+.button { display: inline-flex; align-items: center; min-height: 48px; padding: 8px 20px; border: 1.5px solid var(--ink); border-radius: 0; background: transparent; color: var(--ink); font-family: var(--lettering); font-size: 1.125rem; line-height: 1.2; text-decoration: none; cursor: pointer; }
+.button:hover { background: var(--tint); }
+.button.is-main { background: var(--ink); color: var(--white); }
+.button.is-main:hover { background: #18238c; }
+
+.site-header { position: absolute; z-index: 5; inset: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; padding: 20px var(--margin); font-family: var(--lettering); font-size: 1.125rem; }
+.site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); text-decoration: none; }
+.site-header a:hover { text-decoration: underline; }
+.site-header nav { display: flex; gap: clamp(14px, 2.4vw, 32px); }
+body:not(.is-home) .site-header { position: static; }
+
+.site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; padding: 40px var(--margin) 56px; color: var(--soft); font-size: 1rem; }
+.site-footer p:last-child { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.site-footer a { display: inline-flex; align-items: center; min-height: 32px; }
+
+.section { padding: clamp(72px, 9vw, 136px) var(--margin) 0; }
+.section-lede { max-width: 40rem; margin-top: 18px; color: var(--soft); font-size: 1.1875rem; }
+
+@media (max-width: 720px) {
+  .site-header { padding-block: 8px; row-gap: 0; font-size: 1rem; }
+  .site-header nav { flex-basis: 100%; }
+  .site-name { font-size: 1.125rem; }
+  .site-header nav { gap: 22px; }
+  .site-header a { min-height: 40px; }
+}

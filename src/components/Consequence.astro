@@ -1,0 +1,37 @@
+---
+/** What the B4 mismatch would mean: the same push down at midspan on each depth. */
+import { b4MidspanNode, grid, gridlineCFrame, levels } from "../../data/cedar-annex";
+import { deflectedShape, solveFrame, type Point } from "../../lib/frame";
+
+const PUSH = 100e3;
+const MAGNIFY = 250;
+const cases = ([600, 450] as const).map((depth) => {
+  const model = gridlineCFrame({ b4Depth: depth, splitB4: true });
+  const result = solveFrame(model, [{ node: b4MidspanNode, fy: -PUSH }]);
+  return { depth, model, result, sag: -result.displacements.get(b4MidspanNode)![1] * 1e3 };
+});
+const ratio = cases[1].sag / cases[0].sag;
+const cubed = (450 / 600) ** 3;
+const x0 = 2 * grid.numberSpacing;
+const x1 = 3 * grid.numberSpacing;
+const mid = (x0 + x1) / 2;
+const S = 100;
+const points = (list: readonly Point[]) => list.map((p) => `${(p.x * S).toFixed(0)},${(-p.y * S).toFixed(0)}`).join(" ");
+const top = -levels.second * S;
+---
+<figure class="consequence">
+  <svg viewBox={`${(x0 - 1.4) * S} ${top - 170} ${(x1 - x0 + 2.8) * S} 400`} role="img" aria-label={`B4 between grids 3 and 4, pushed down in the middle by 100 kN. The 600 mm deep beam sags ${cases[0].sag.toFixed(1)} mm. The 450 mm deep beam sags ${cases[1].sag.toFixed(1)} mm.`}>
+    <path class="rest" d={`M${x0 * S} ${top}H${x1 * S}`} />
+    {cases[0].model.members.filter((m) => m.kind === "frame" && !m.id.startsWith("B4")).map((m) => <polyline class="frame" points={points(deflectedShape(cases[0].model, cases[0].result, m, MAGNIFY))} />)}
+    {cases.map(({ depth, model, result }) => model.members.filter((m) => m.id.startsWith("B4")).map((m) => <polyline class={depth === 600 ? "drawn" : "scheduled"} points={points(deflectedShape(model, result, m, MAGNIFY))} />))}
+    <path class="push" d={`M${mid * S} ${top - 150}V${top - 40}`} />
+    <path class="push-head" d={`M${mid * S} ${top - 12}l-20 -46h40Z`} />
+  </svg>
+  <ul>
+    <li class="drawn">300 × 600, as drawn: sags {cases[0].sag.toFixed(1)} mm</li>
+    <li class="scheduled">300 × 450, as scheduled: sags {cases[1].sag.toFixed(1)} mm</li>
+  </ul>
+  <figcaption>
+    The same 100 kN push down at midspan, in the grid line C frame. Movement drawn {MAGNIFY} times larger. A beam's stiffness goes with its depth cubed, and (450 ÷ 600)³ = {cubed.toFixed(2)}. The columns hold B4's ends, so in this frame the shallower beam sags {ratio.toFixed(1)} times as much, not {(1 / cubed).toFixed(1)}.
+  </figcaption>
+</figure>

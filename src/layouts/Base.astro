@@ -1,0 +1,79 @@
+---
+import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
+import "../styles/base.css";
+import { siteConfig, withBasePath } from "../../data/site";
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Share image in /share/, 1200 × 630. */
+  image?: string;
+  imageAlt?: string;
+  home?: boolean;
+}
+const {
+  title,
+  description = "Penn State Architectural Engineering student focused on structural engineering and practical software for engineering workflows.",
+  image = "/og/home.png",
+  imageAlt = "Cedar Annex, a two-storey frame drawn in blue ink, pulled at one corner. Brooks Estadt, structural engineering student.",
+  home = false,
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname.replace(/\/?$/, "/"), Astro.site).toString();
+const picture = new URL(withBasePath(image), Astro.site).toString();
+const nav = [
+  { label: "Work", href: "/#work" },
+  { label: "Experience", href: "/#experience" },
+  { label: "Contact", href: "/#contact" },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="application-name" content="Brooks Estadt Portfolio" />
+    <meta name="author" content="Brooks Estadt" />
+    <meta name="theme-color" content="#f4f5fc" />
+    <link rel="manifest" href={withBasePath("/site.webmanifest")} />
+    <link rel="icon" href={withBasePath("/favicon.svg")} type="image/svg+xml" />
+    <link rel="icon" href={withBasePath("/favicon.png")} type="image/png" />
+    <link rel="preload" href={withBasePath("/fonts/routed-gothic.woff2")} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Brooks Estadt" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={picture} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={picture} />
+    <style is:inline set:html={`@font-face{font-family:"Routed Gothic";src:url("${withBasePath("/fonts/routed-gothic.woff2")}") format("woff2");font-display:swap}@font-face{font-family:"Routed Gothic Narrow";src:url("${withBasePath("/fonts/routed-gothic-narrow.woff2")}") format("woff2");font-display:swap}`}></style>
+  </head>
+  <body class={home ? "is-home" : undefined}>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <header class="site-header" id="top">
+      <a class="site-name" href={withBasePath("/")} aria-current={home ? "page" : undefined}>Brooks Estadt</a>
+      <nav aria-label="Primary">
+        {nav.map(({ label, href }) => <a href={withBasePath(href)}>{label}</a>)}
+        <a href={withBasePath(siteConfig.resumePath)} target="_blank" rel="noreferrer">Résumé</a>
+      </nav>
+    </header>
+    <main id="content" tabindex="-1"><slot /></main>
+    <footer class="site-footer">
+      <p>Brooks Estadt, architectural engineering, Penn State.</p>
+      <p>
+        <a href={withBasePath("/check-my-math/")}>Check my math</a>
+        <a href={siteConfig.githubUrl} target="_blank" rel="noreferrer">GitHub</a>
+        <a href={siteConfig.linkedinUrl} target="_blank" rel="noreferrer">LinkedIn</a>
+        <a href="#top">Back to top</a>
+      </p>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,180 @@
+---
+import "../styles/building.css";
+import BuildingStill from "./BuildingStill.astro";
+import Consequence from "./Consequence.astro";
+import SectionFigure from "./SectionFigure.astro";
+import { beamSchedule, formatSize, levels, scheduled, secondFloorLabels } from "../../data/cedar-annex";
+import { siteConfig, withBasePath } from "../../data/site";
+import { frequencies, settle, windForces } from "../../lib/building";
+import { contact, dimensionNames, dimensions, open, shapes } from "../../lib/sections";
+import { reactions } from "../../lib/transfer";
+import { heroCamera, phoneCamera } from "../../lib/view";
+
+const wind = windForces({ pressure: 1000, face: "long" });
+const kN = (n: number) => `${(n / 1e3).toFixed(1)} kN`;
+const roofMm = Math.abs(settle(wind.loads)[4] * 1e3);
+const secondMm = Math.abs(settle(wind.loads)[1] * 1e3);
+const table = reactions(1000);
+const grids = ["1", "2", "3", "4", "5"];
+const stages = [
+  { id: "measure", name: "Measure" },
+  { id: "criteria", name: "Criteria" },
+  { id: "load", name: "Load" },
+  { id: "draw", name: "Draw" },
+  { id: "check", name: "Check" },
+];
+---
+<div class="building" data-building>
+  <div class="hero" data-stage="hero">
+    <h1><span>Structural engineering student.</span> <span>I build tools that check the work.</span></h1>
+    <dl class="hero-facts">
+      <div><dt>Next</dt><dd>Structural Engineering Intern at Walter P Moore, NYC office, summer 2027</dd></div>
+    </dl>
+    <div class="hero-side">
+      <p>I'm Brooks Estadt, an architectural engineering student at Penn State focused on structures. I build software that takes repetitive work out of engineering and leaves the decisions with the engineer.</p>
+      <p class="hero-actions">
+        <a class="button is-main" href="#measure">Follow the building</a>
+        <a class="button" href={withBasePath(siteConfig.resumePath)} target="_blank" rel="noreferrer">Résumé</a>
+      </p>
+    </div>
+  </div>
+
+  <div class="stand">
+    <div class="region region-hero"><BuildingStill camera={heroCamera} class="on-desk" /><BuildingStill camera={phoneCamera} class="on-phone" /></div>
+    <div class="region region-stage"></div>
+    <canvas data-canvas aria-hidden="true"></canvas>
+    <div class="labels" data-labels aria-hidden="true"></div>
+    <p class="pull-note" data-pull-note><span data-pull-hint>This is Cedar Annex, a building I made up.</span></p>
+    <nav class="stage-nav" aria-label="Stages of the building">
+      <ol>{stages.map((stage) => <li><a href={`#${stage.id}`} data-stage-link={stage.id}>{stage.name}</a></li>)}</ol>
+    </nav>
+  </div>
+
+  <section class="stage" id="measure" data-stage="measure" aria-labelledby="measure-title">
+    <h2 id="measure-title">Measure what's there</h2>
+    <p>Drawings for an existing building are often missing, so you start with a tape and calipers. Close the calipers on this roof beam and watch the list of likely shapes shrink.</p>
+    <div class="tool" data-measure>
+      <SectionFigure />
+      <div class="calipers">
+        {dimensions.map((key) => (
+          <label>
+            <span>{dimensionNames[key]}</span>
+            <input type="range" data-caliper={key} min={contact[key]} max={open[key]} step={key === "flange" ? 0.5 : 1} value={open[key]} />
+            <output data-reading={key}>open</output>
+          </label>
+        ))}
+      </div>
+      <p class="tool-result" data-measure-result aria-live="polite">Close a caliper until it touches the steel.</p>
+      <table class="shapes">
+        <caption>Eight invented shapes, mm</caption>
+        <thead><tr><th scope="col">Shape</th><th scope="col">Depth</th><th scope="col">Width</th><th scope="col">Flange</th></tr></thead>
+        <tbody data-shapes>
+          {shapes.map((shape) => <tr data-shape={shape.name}><th scope="row">{shape.name}</th><td data-dim="depth">{shape.depth}</td><td data-dim="width">{shape.width}</td><td data-dim="flange">{shape.flange}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+    <p class="aside">I built the <a href={withBasePath("/projects/aisc-section-finder/")}>AISC Section Finder</a> at GPI to do this with field measurements and the AISC catalog.</p>
+  </section>
+
+  <section class="stage" id="criteria" data-stage="criteria" aria-labelledby="criteria-title">
+    <h2 id="criteria-title">Decide what it has to resist</h2>
+    <p>Some numbers come off a drawing. Some come out of a formula. Some are an engineer's judgment. They shouldn't look the same, so here they don't. Change a choice and see what moves.</p>
+    <div class="tool" data-criteria>
+      <fieldset class="origin is-choice">
+        <legend>Your choices</legend>
+        <label class="slider"><span>Wind pressure on the wall</span><input type="range" data-pressure min="500" max="1500" step="50" value="1000" /><output data-pressure-out>1.00 kPa</output></label>
+        <div class="choices" role="radiogroup" aria-label="Wall the wind hits">
+          <label><input type="radio" name="face" value="long" checked /><span>Long wall</span></label>
+          <label><input type="radio" name="face" value="short" /><span>Short wall</span></label>
+        </div>
+      </fieldset>
+      <div class="origin is-drawing">
+        <h3>From the drawings</h3>
+        <dl>
+          <div data-row="width"><dt>Wall width</dt><dd data-out="width">{wind.width.toFixed(1)} m</dd></div>
+          <div><dt>Second floor</dt><dd>+{levels.second.toFixed(2)} m</dd></div>
+          <div><dt>Roof (set for this site)</dt><dd>+{levels.roof.toFixed(2)} m</dd></div>
+        </dl>
+      </div>
+      <div class="origin is-formula">
+        <h3>From formulas</h3>
+        <dl>
+          <div data-row="roof"><dt>Force at the roof <small data-how="roof">1.00 × 31.2 × 1.80</small></dt><dd data-out="roof">{kN(wind.force.roof)}</dd></div>
+          <div data-row="second"><dt>Force at the second floor <small data-how="second">1.00 × 31.2 × 3.90</small></dt><dd data-out="second">{kN(wind.force.second)}</dd></div>
+          <div data-row="ground"><dt>Straight to the foundation <small data-how="ground">1.00 × 31.2 × 2.10</small></dt><dd data-out="ground">{kN(wind.force.ground)}</dd></div>
+        </dl>
+      </div>
+    </div>
+    <p class="aside">The pressure is a teaching value you pick, not a code value. My <a href={withBasePath("/projects/design-criteria-calculator/")}>Design Criteria Calculator</a> keeps the same three kinds of number apart in a real workbook.</p>
+  </section>
+
+  <section class="stage" id="load" data-stage="load" aria-labelledby="load-title">
+    <h2 id="load-title">Follow the wind to the ground</h2>
+    <p>Wind pushes on a wall. The wall leans on the floors, the floors pass it to the frames, and the frames bend to carry it down.</p>
+    <div class="tool" data-load>
+      <div class="choices is-path" role="radiogroup" aria-label="Where to look along the path">
+        <label><input type="radio" name="path" value="wall" checked /><span>Wall</span></label>
+        <label><input type="radio" name="path" value="floors" /><span>Floors</span></label>
+        <label><input type="radio" name="path" value="frames" /><span>Frames</span></label>
+        <label><input type="radio" name="path" value="ground" /><span>Ground</span></label>
+      </div>
+      <p class="tool-result" data-path-text aria-live="polite">The wind presses on the whole wall. Each arrow is a share of it.</p>
+      <label class="slider"><span>Move the middle of the push</span><input type="range" data-offset min="-5" max="5" step="0.5" value="0" /><output data-offset-out>Centered</output></label>
+      <dl class="readings">
+        <div><dt>Roof moves</dt><dd data-out="roof-move">{roofMm.toFixed(1)} mm</dd></div>
+        <div><dt>Second floor moves</dt><dd data-out="second-move">{secondMm.toFixed(1)} mm</dd></div>
+        <div><dt>Roof ends differ by</dt><dd data-out="twist">0.0 mm</dd></div>
+      </dl>
+      <p><button class="button" type="button" data-release>Let go of the building</button></p>
+      <p class="soft small" data-release-note>It sways about {Math.round(frequencies()[0])} times a second. That is real time, with movement drawn 150 times larger.</p>
+    </div>
+    <p class="aside">The numbers come from a frame solver running in this page. <a href={withBasePath("/check-my-math/")}>Check my math</a> shows every assumption and how it was tested.</p>
+  </section>
+
+  <section class="stage" id="draw" data-stage="draw" aria-labelledby="draw-title">
+    <h2 id="draw-title">Put the results on the drawing</h2>
+    <p>This is grid line C with the wind on the short wall. A right answer copied wrong is a wrong drawing, and one number changed on its way from the calculation to the sheet. Find it on the drawing.</p>
+    <div class="tool" data-draw>
+      <table class="results">
+        <caption>Calculation, at the column bases</caption>
+        <thead><tr><th scope="col">Grid</th><th scope="col">V, kN</th><th scope="col">M, kN·m</th></tr></thead>
+        <tbody>
+          {grids.map((g) => <tr><th scope="row">{g}</th>{table.filter((e) => e.grid === g).map((e) => <td data-result={e.id}>{e.result}</td>)}</tr>)}
+        </tbody>
+      </table>
+      <div class="on-sheet" data-sheet="draw">
+        {table.map((e) => <button type="button" class="sheet-number" data-drawn={e.id} aria-label={`Drawing, grid ${e.grid}, ${e.kind} ${e.drawn}`}><span aria-hidden="true">{e.kind}</span> <b>{e.drawn}</b></button>)}
+      </div>
+      <p class="tool-result" data-draw-result aria-live="polite" tabindex="-1">Ten numbers were copied. Nine are right.</p>
+      <p class="tool-actions"><button class="button" type="button" data-draw-show>Show me</button></p>
+    </div>
+    <p class="aside">My <a href={withBasePath("/projects/cad-revit-wind-generator/")}>C&amp;C Wind Generator</a> carries finished wind results into a CAD detail and writes a QC file, so nobody retypes them.</p>
+  </section>
+
+  <section class="stage" id="check" data-stage="check" aria-labelledby="check-title">
+    <h2 id="check-title">Find the mistake</h2>
+    <p>Every beam is drawn twice: as a label on the plan and as a row in the schedule. On this plan, one of them doesn't match.</p>
+    <div class="tool" data-check>
+      <table class="results">
+        <caption>S-501 beam schedule, mm</caption>
+        <thead><tr><th scope="col">Mark</th><th scope="col">Width × depth</th><th scope="col">Top bars</th><th scope="col">Bottom bars</th></tr></thead>
+        <tbody>{beamSchedule.map((beam) => <tr data-mark={beam.mark}><th scope="row">{beam.mark}</th><td>{formatSize(beam)}</td><td>{beam.top}</td><td>{beam.bottom}</td></tr>)}</tbody>
+      </table>
+      <div class="on-sheet" data-sheet="check">
+        {secondFloorLabels.map((label) => {
+          const row = scheduled(label.mark);
+          return <button type="button" class:list={["beam-label", label.direction === "vertical" && "is-vertical"]} data-beam={label.id} data-beam-mark={label.mark} data-on-plan={formatSize(label)} data-in-schedule={formatSize(row)} aria-label={`Plan, ${label.mark} between grids ${label.span[0]} and ${label.span[1]}, ${label.width} by ${label.depth}`}><span>{label.mark} <span><i>(</i>{label.width}x{label.depth}<i>)</i></span></span></button>;
+        })}
+      </div>
+      <p class="tool-result" data-check-result aria-live="polite" tabindex="-1">Pick a beam on the plan to compare it with the schedule.</p>
+      <p class="tool-actions"><button class="button" type="button" data-check-show>Show me</button></p>
+      <div data-check-found hidden>
+        <p>They can't both be right, and the drawings don't say which one governs. Someone has to ask.</p>
+        <Consequence />
+      </div>
+    </div>
+    <p class="aside">My prototype, <a href={withBasePath("/projects/structural-drawing-intelligence/")}>Structural Drawing Intelligence (SDI)</a>, asks that question at the desk. It reads the PDF set, compares the size labels it can read with their schedules, and flags this one with both sources side by side. The engineer decides.</p>
+  </section>
+</div>
+<noscript><p class="no-script">The building moves and the controls work with JavaScript on. The words and numbers above are the settled results for 1 kPa on the long wall.</p></noscript>
+<script>import "../scripts/main";</script>

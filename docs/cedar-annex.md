@@ -31,6 +31,10 @@ The SDI repository also has `scripts/generate_synthetic.py`. It draws two sheets
 | Second-floor beams | Line A: B1 B2 B2 B1. Line B: B3 ×4. Line C: B1 B2 B4 B1. Lines 1 and 5: B5. Lines 2–4: B6. | S-101 |
 | Roof beams | Steel, pinned at both ends | S-102. "Pinned" set for this site. |
 | Concrete | E = 25 GPa, uncracked gross sections | Set for this site |
+| Floors | Rigid in their own plane | Set for this site |
+| Floor masses | 210 t at the second floor, 45 t at the roof. Used only for the sway. | Set for this site |
+| Damping | 5% of critical. Used only for the sway. | Set for this site |
+| Roof beam shape | 264 × 138 × 9.5 × 6.5 mm, an invented shape (CA-4). Drawn and measured, never used in a calculation. | Set for this site |
 
 ## The deliberate mistake
 
@@ -40,14 +44,20 @@ B7 on S-102 is a mark that no schedule lists. The site doesn't use it yet.
 
 ## What the site computes
 
-The homepage frame is grid line C from the foundation to the roof: five C1 columns, beams B1 B2 B4 B1 at the second floor, and pinned steel roof beams. Column bases are fixed. Second-floor joints are rigid.
+The homepage solves the whole building for sideways loads, in the browser.
 
-`lib/frame.ts` solves it by the direct stiffness method: linear elastic, small displacements, no P-delta, no self-weight. `tests/` checks it against closed-form results (cantilever, fixed-ended beam, fixed-base portal frame) and checks equilibrium of the Cedar Annex frame.
+- `lib/frame.ts` solves one plane frame by the direct stiffness method: linear elastic, small displacements, no P-delta, no self-weight.
+- `lib/building.ts` joins the eight grid-line frames (A to C and 1 to 5) with rigid floors. Six unknowns remain: two movements and a twist at each level. It also turns wall wind into floor forces, and steps the free sway through time.
+- `lib/solids.ts` bends the drawn members to match. `lib/view.ts` projects them. `src/scripts/gl.ts` draws them.
+- `lib/sections.ts` matches caliper readings to eight invented shapes. `lib/transfer.ts` makes the copying mistake in the Draw stage.
+- The B4 comparison in the Check stage is grid line C alone (`gridlineCFrame`), with a push down at midspan.
 
-Run the tests with `pnpm test` (Node 22.18 or newer runs TypeScript directly).
+`tests/` checks the plane frame against closed-form results, and the building against hand arithmetic, equilibrium and `tests/independent/space-frame.mjs`. That file is a separate full 3D model that shares no code with `lib/`. Keep it separate. The `/check-my-math/` page prints the same comparisons and recalculates them at every build.
+
+Run the tests with `pnpm test`.
 
 ## Rules
 
-- No AISC database values and no ASCE-derived content. The concrete members are rectangles, so their properties come from their sizes. The steel roof beams act only as pinned ties. Their area (0.005 m²) is a stand-in set for this site, not a W-shape property. It lets the far end of the roof move slightly less than the pushed end.
+- No AISC database values and no ASCE-derived content. The concrete members are rectangles, so their properties come from their sizes. The steel roof beams act only as pinned ties. Their stiffness is a stand-in, not a W-shape property.
 - Every assumption above that says "set for this site" must stay visible on the page where it matters.
 - No result here is a design value.

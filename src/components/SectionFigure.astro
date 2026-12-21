@@ -1,0 +1,8 @@
+---
+import { sectionMarkup, sectionViewBox, THICKER } from "../../lib/section-drawing";
+import { open } from "../../lib/sections";
+---
+<figure class="section-figure">
+  <svg viewBox={sectionViewBox} role="img" aria-label="The roof beam cut across: an I shape with calipers on its depth, flange width and flange thickness." data-section set:html={sectionMarkup(open)} />
+  <figcaption class="soft small">The beam, cut across. Flanges and web are drawn {THICKER} times thicker so you can see them.</figcaption>
+</figure>

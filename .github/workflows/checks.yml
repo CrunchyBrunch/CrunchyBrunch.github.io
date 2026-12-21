@@ -33,7 +33,7 @@ jobs:
         run: pnpm lint
 
       - name: TypeScript
-        run: pnpm exec tsc --noEmit
+        run: pnpm exec astro check
 
-      - name: Frame solver and Cedar Annex tests
+      - name: Solver and Cedar Annex tests
         run: pnpm test

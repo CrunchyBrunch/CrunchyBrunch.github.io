@@ -1,11 +1,9 @@
-import { defineConfig, globalIgnores } from 'eslint/config';
-import nextVitals from 'eslint-config-next/core-web-vitals';
-import nextTs from 'eslint-config-next/typescript';
+import { defineConfig, globalIgnores } from "eslint/config";
+import astro from "eslint-plugin-astro";
+import tseslint from "typescript-eslint";
 
-const eslintConfig = defineConfig([
-  ...nextVitals,
-  ...nextTs,
-  globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts']),
+export default defineConfig([
+  globalIgnores(["out/**", "dist/**", ".astro/**", ".tmp/**", ".next/**", ".vinext/**", ".wrangler/**", ".pnpm-store/**"]),
+  ...tseslint.configs.recommended,
+  ...astro.configs.recommended,
 ]);
-
-export default eslintConfig;

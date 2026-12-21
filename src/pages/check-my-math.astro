@@ -76,7 +76,7 @@ const kN = (n: number) => (n / 1e3).toFixed(1);
 
     <section aria-labelledby="goes-in">
       <h2 id="goes-in">What goes in</h2>
-      <div class="table-scroll"><table>
+      <div class="table-scroll"><table class="table">
         <thead><tr><th scope="col">Item</th><th scope="col">Value</th><th scope="col">Where it comes from</th></tr></thead>
         <tbody>
           <tr><th scope="row">Grid</th><td>Lines 1 to 5 at {grid.numberSpacing} m, A to C at {grid.letterSpacing} m</td><td>The fictional drawing set, rounded</td></tr>
@@ -97,7 +97,7 @@ const kN = (n: number) => (n / 1e3).toFixed(1);
     <section aria-labelledby="by-hand">
       <h2 id="by-hand">The wind, by hand</h2>
       <p>Take 1 kPa on the long wall, 31.2 m wide. Each floor collects the wall from halfway below it to halfway above it.</p>
-      <div class="table-scroll"><table>
+      <div class="table-scroll"><table class="table">
         <thead><tr><th scope="col">Goes to</th><th scope="col">Height of wall</th><th scope="col">Pressure × width × height</th><th scope="col" class="num">Force</th></tr></thead>
         <tbody>
           <tr><th scope="row">Roof</th><td>3.60 ÷ 2 = {wind.heights.roof.toFixed(2)} m</td><td>1.00 × 31.2 × 1.80</td><td class="num">{kN(wind.force.roof)} kN</td></tr>
@@ -112,16 +112,16 @@ const kN = (n: number) => (n / 1e3).toFixed(1);
     <section aria-labelledby="textbook">
       <h2 id="textbook">Against the textbook</h2>
       <p>The frame solver uses the direct stiffness method. For simple cases there is an exact formula to compare with. These use a 300 × 600 mm beam, 400 mm square columns and a 100 kN load. In the portal formula, k is the beam's I ÷ L divided by the column's I ÷ h.</p>
-      <div class="table-scroll"><table>
+      <div class="table-scroll"><table class="table">
         <thead><tr><th scope="col">Case</th><th scope="col">Formula</th><th scope="col" class="num">By formula</th><th scope="col" class="num">By solver</th><th scope="col" class="num">Gap</th></tr></thead>
-        <tbody>{closed.map((row) => <tr><th scope="row">{row.name}</th><td>{row.formula}</td><td class="num">{(row.hand * 1e3).toFixed(3)} mm</td><td class="num">{(row.solver * 1e3).toFixed(3)} mm</td><td class="num">{gap(row.solver, row.hand)}</td></tr>)}</tbody>
+        <tbody>{closed.map((row) => <tr><th scope="row">{row.name}</th><td set:html={row.formula.replaceAll("³", "<sup>3</sup>")} /><td class="num">{(row.hand * 1e3).toFixed(3)} mm</td><td class="num">{(row.solver * 1e3).toFixed(3)} mm</td><td class="num">{gap(row.solver, row.hand)}</td></tr>)}</tbody>
       </table></div>
     </section>
 
     <section aria-labelledby="balance">
       <h2 id="balance">Does it balance?</h2>
       <p>Whatever is pushed in at the roof has to come out at the ground. Push with 300 kN and add up fifteen column bases.</p>
-      <div class="table-scroll"><table>
+      <div class="table-scroll"><table class="table">
         <thead><tr><th scope="col">Push at the roof</th><th scope="col" class="num">In</th><th scope="col" class="num">Out</th></tr></thead>
         <tbody>{cases.map((row) => <tr><th scope="row">{row.name}</th><td class="num">300.000 kN</td><td class="num">{row.base.toFixed(3)} kN</td></tr>)}</tbody>
       </table></div>
@@ -130,7 +130,7 @@ const kN = (n: number) => (n / 1e3).toFixed(1);
     <section aria-labelledby="second-opinion">
       <h2 id="second-opinion">A second opinion</h2>
       <p>The homepage treats the building as eight flat frames joined by stiff floors. A separate program models every beam and column in full 3D, with no shared code. It was written from the building's description alone.</p>
-      <div class="table-scroll"><table>
+      <div class="table-scroll"><table class="table">
         <thead><tr><th scope="col">Result</th><th scope="col" class="num">This site</th><th scope="col" class="num">Full 3D</th><th scope="col" class="num">Gap</th></tr></thead>
         <tbody>{second.map((row) => <tr><th scope="row">{row.name}</th><td class="num">{row.mine.toFixed(3)} {row.unit}</td><td class="num">{row.theirs.toFixed(3)} {row.unit}</td><td class="num">{gap(row.mine, row.theirs)}</td></tr>)}</tbody>
       </table></div>

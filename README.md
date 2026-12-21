@@ -34,9 +34,9 @@ The site is [Astro](https://astro.build/). It builds to plain HTML. The homepage
 
 ## Visual design
 
-The site is drawn like a whiteprint, the blue-line copies that drawing sets were issued on. One blue ink serves for lettering and structure. Red is only for forces and mistakes. Text never animates in, and the building moves only because of a force or the visitor.
+The rules and their reasons are in `docs/design-system.md`. Every value is in `src/styles/tokens.css`, which the page and the 3D model both read. `/design-system/` shows the system live; it is not linked or indexed.
 
-Lettering is Routed Gothic, traced by Darren Embry from a Leroy drafting template (SIL Open Font License, `public/fonts/routed-gothic-OFL.md`). The files are unmodified apart from WOFF2 compression, because the license reserves the name. Reading text is Atkinson Hyperlegible Next.
+In short: one family (Hanken Grotesk) in two weights, flush left, on white. Color names a thing: warm gray is concrete, gray-blue is steel, rust is a force or a mistake, navy is a control or the member in question. Text never animates in, and the building moves only because of a force or the visitor.
 
 Keep each screenshot, its caption and its full-size link together when refreshing an example. For visible changes, check a desktop and a phone width, the keyboard, reduced motion, and the page with JavaScript off.
 

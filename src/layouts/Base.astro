@@ -1,5 +1,5 @@
 ---
-import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
+import "@fontsource-variable/hanken-grotesk/wght.css";
 import "../styles/base.css";
 import { siteConfig, withBasePath } from "../../data/site";
 
@@ -10,13 +10,16 @@ interface Props {
   image?: string;
   imageAlt?: string;
   home?: boolean;
+  /** Keep out of search engines. */
+  hidden?: boolean;
 }
 const {
   title,
   description = "Penn State Architectural Engineering student focused on structural engineering and practical software for engineering workflows.",
   image = "/og/home.png",
-  imageAlt = "Cedar Annex, a two-storey frame drawn in blue ink, pulled at one corner. Brooks Estadt, structural engineering student.",
+  imageAlt = "Cedar Annex, a two-storey concrete and steel frame, pulled at one corner. Brooks Estadt, structural engineering student.",
   home = false,
+  hidden = false,
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname.replace(/\/?$/, "/"), Astro.site).toString();
 const picture = new URL(withBasePath(image), Astro.site).toString();
@@ -33,14 +36,14 @@ const nav = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {hidden && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
     <meta name="application-name" content="Brooks Estadt Portfolio" />
     <meta name="author" content="Brooks Estadt" />
-    <meta name="theme-color" content="#f4f5fc" />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="manifest" href={withBasePath("/site.webmanifest")} />
     <link rel="icon" href={withBasePath("/favicon.svg")} type="image/svg+xml" />
     <link rel="icon" href={withBasePath("/favicon.png")} type="image/png" />
-    <link rel="preload" href={withBasePath("/fonts/routed-gothic.woff2")} as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Brooks Estadt" />
     <meta property="og:title" content={title} />
@@ -54,7 +57,6 @@ const nav = [
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={picture} />
-    <style is:inline set:html={`@font-face{font-family:"Routed Gothic";src:url("${withBasePath("/fonts/routed-gothic.woff2")}") format("woff2");font-display:swap}@font-face{font-family:"Routed Gothic Narrow";src:url("${withBasePath("/fonts/routed-gothic-narrow.woff2")}") format("woff2");font-display:swap}`}></style>
   </head>
   <body class={home ? "is-home" : undefined}>
     <a class="skip-link" href="#content">Skip to content</a>

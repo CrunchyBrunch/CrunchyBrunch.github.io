@@ -224,7 +224,7 @@ export class Renderer {
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, lines.length / 12);
   }
 
-  render(frame: Frame, scene: { ground: Lines; solid: Faces; edges: Lines; glass: Faces; marks: Faces; markLines: Lines }) {
+  render(frame: Frame, scene: { ground: Lines; solid: Faces; edges: Lines; glass: Faces; marks: Faces; markLines: Lines; overLines: Lines; over: Faces }) {
     const gl = this.gl;
     const { faceProgram } = this;
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
@@ -263,5 +263,14 @@ export class Renderer {
     this.setFrame(faceProgram, frame);
     this.drawFaces(scene.glass);
     gl.depthMask(true);
+
+    // The force's path shows through the members it runs in.
+    if (scene.overLines.length || scene.over.length) {
+      gl.disable(gl.DEPTH_TEST);
+      this.drawLines(scene.overLines, { ...frame, cutZ: 1e3, cutY: 1e3 });
+      this.setFrame(faceProgram, { ...frame, cutZ: 1e3, cutY: 1e3 });
+      gl.uniform4f(this.at(faceProgram, "uInk"), 0, 0, 0, 0);
+      this.drawFaces(scene.over);
+    }
   }
 }

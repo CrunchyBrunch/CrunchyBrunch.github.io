@@ -52,7 +52,14 @@ The homepage solves the whole building for sideways loads, in the browser.
 - `lib/sections.ts` matches caliper readings to eight invented shapes. `lib/transfer.ts` makes the copying mistake in the Draw stage.
 - The B4 comparison in the Check stage is grid line C alone (`gridlineCFrame`), with a push down at midspan.
 
-`tests/` checks the plane frame against closed-form results, and the building against hand arithmetic, equilibrium and `tests/independent/space-frame.mjs`. That file is a separate full 3D model that shares no code with `lib/`. Keep it separate. The `/check-my-math/` page prints the same comparisons and recalculates them at every build.
+The wind article (`/wind/`) uses the same building:
+
+- `lib/wind.ts` follows a 100 kN push from any spot on the long wall to the fifteen column bases, by superposition of one push at each floor. It also has the one-bay frame and tipping formulas.
+- `lib/trace.ts` turns that path into lines whose width is force. The route through a floor is a drawing convention. Only the amounts are calculated.
+- The one-bay frames use bay A to B: 5.6 by 4.2 m, so the diagonal is 7.0 m. The diagonal is an invented 50 mm square steel bar.
+- The tipping example spreads the two floor masses over the height: 255 t over 7.8 m.
+
+`tests/` checks the plane frame against closed-form results, and the building against hand arithmetic, equilibrium and `tests/independent/space-frame.mjs`. That file is a separate full 3D model that shares no code with `lib/`. `tests/independent/plane-checks.mjs` does the same for the one-bay frames. Keep both separate. The `/check-my-math/` page prints the same comparisons and recalculates them at every build.
 
 Run the tests with `pnpm test`.
 

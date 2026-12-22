@@ -1,6 +1,5 @@
 /**
  * Makes the 1200 × 630 share images in public/og. Run `pnpm build:static` first, then `pnpm share-images`.
- * Name an image to redraw only that one: `pnpm share-images wind`.
  * The building is the live one from the built homepage, pulled at a corner.
  */
 import { createRequire } from "node:module";
@@ -14,9 +13,7 @@ const { projects } = await import("../data/projects.ts");
 const site = await serve(out);
 const browser = await launch();
 const page = await browser.page({ width: 1200, height: 630 });
-const only = process.argv[2];
 const save = async (name) => {
-  if (only && only !== name) return;
   const png = await sharp(await page.shot()).png({ palette: true, quality: 90, compressionLevel: 9 }).toBuffer();
   await writeFile(new URL(`../public/og/${name}.png`, import.meta.url), png);
   console.log(name, `${Math.round(png.length / 1024)} KB`);
@@ -31,17 +28,6 @@ await page.run(`
   await new Promise((done) => setTimeout(done, 1350));
 `);
 await save("home");
-
-// The wind article: its own first drawing, larger.
-await page.open(`${site.url}/wind/`, 0);
-await page.run(`
-  document.head.insertAdjacentHTML("beforeend", "<style>.site-header,.by,.lede,.press-notes,.press-hint,.idea,.site-footer{display:none!important}.wind-head{display:block!important;padding:44px 56px 0!important}.wind-head h1{font-size:62px!important}.press-stand{position:fixed!important;inset:0;height:630px!important}.press-area{inset:21% 2% 1% 9%!important}.labels .reaction{font-size:17px}.labels .force{font-size:22px!important}.who{position:absolute;left:58px;bottom:44px;font-size:26px;z-index:9}</style>");
-  document.body.insertAdjacentHTML("beforeend", "<p class=who>Brooks Estadt</p>");
-  window.dispatchEvent(new Event("resize"));
-  await document.fonts.ready;
-  await new Promise((done) => setTimeout(done, 1500));
-`);
-await save("wind");
 
 for (const project of projects) {
   const picture = project.leadFigure ?? project.figures?.[0] ?? project.screenshot;

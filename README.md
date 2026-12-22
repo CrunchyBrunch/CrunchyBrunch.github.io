@@ -19,7 +19,7 @@ Open `http://localhost:3000/`.
 | `pnpm test` | Solver, building and content tests |
 | `pnpm build` | TypeScript check, then the static site in `out/` |
 | `pnpm build:static` | The static site only. The Pages workflow uses this. |
-| `pnpm share-images` | Redraws `public/og/` from the built site. Add a name, such as `wind`, to redraw one. Needs Edge or Chrome. |
+| `pnpm share-images` | Redraws `public/og/` from the built site. Needs Edge or Chrome. |
 
 The site is [Astro](https://astro.build/). It builds to plain HTML. The homepage building is TypeScript and WebGL 2 with no framework and no 3D library.
 
@@ -28,7 +28,6 @@ The site is [Astro](https://astro.build/). It builds to plain HTML. The homepage
 - Profile and links: `data/site.ts`
 - Project cards and case studies: `data/projects.ts`
 - Homepage: `src/pages/index.astro`. The five stages: `src/components/Building.astro`
-- The article on wind: `src/pages/wind.astro`. Its mechanics are in `lib/wind.ts`, its drawings in `lib/wind-figures.ts` and its live sentences in `lib/wind-words.ts`.
 - Cedar Annex, the fictional building: `data/cedar-annex.ts`, described in `docs/cedar-annex.md`. Run `pnpm test` after changing it.
 - Solver and geometry: `lib/`. Live view and controls: `src/scripts/`
 - Styles: `src/styles/`

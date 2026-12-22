@@ -3,6 +3,10 @@
 // Full 3D 12-DOF Euler-Bernoulli beam elements, rigid diaphragms at z=4.2 and z=7.8.
 // Units: N, m, kg, s.
 
+// Optional mode: `node space-frame.mjs --columns` prints only one JSON object (per-column y shears).
+const COLUMNS_MODE = process.argv.includes('--columns');
+if (COLUMNS_MODE) console.log = () => {};   // silence the normal report; JSON is written with process.stdout.write
+
 const E = 25e9, G = E / 2.4;
 const XS = [0, 7.8, 15.6, 23.4, 31.2];
 const YS = [0, 5.6, 11.2];
@@ -146,8 +150,10 @@ selfTests();
 
 // ---------- model ----------
 const K = zeros(NF, NF);
+const ELEMS = [];   // {n1, n2, kg} kept for element end forces
 function addElem(n1, n2, A, Iy, Iz, J) {
   const kg = globalK(coord(n1), coord(n2), A, Iy, Iz, J);
+  ELEMS.push({ n1, n2, kg });
   const dofs = [];
   for (let i = 0; i < 6; i++) dofs.push(n1 * 6 + i);
   for (let i = 0; i < 6; i++) dofs.push(n2 * 6 + i);
@@ -249,3 +255,33 @@ console.log('\n=== Natural frequencies (6 diaphragm DOFs, static condensation, l
 console.log(`Masses: 2nd floor ${m2} kg (Izz ${Mdiag[2].toExponential(4)} kg*m2), roof ${m3} kg (Izz ${Mdiag[5].toExponential(4)} kg*m2)`);
 lam.slice(0, 3).forEach((l, i) => console.log(`Mode ${i + 1}: f = ${(Math.sqrt(l) / (2 * Math.PI)).toFixed(4)} Hz`));
 console.log('All six (Hz): ' + lam.map((l) => (Math.sqrt(l) / (2 * Math.PI)).toFixed(4)).join(', '));
+
+// ---------- optional: per-column y shears (node space-frame.mjs --columns) ----------
+if (COLUMNS_MODE) {
+  const F0 = 100e3;                                   // 100 kN, acting in -y
+  const colElem = (ix, iy, lev) => ELEMS.find((e) => e.n1 === nodeId(ix, iy, lev) && e.n2 === nodeId(ix, iy, lev + 1));
+  const out = { cases: [] };
+  for (const level of ['roof', 'second']) for (const x of [0, 7.8, 13, 31.2]) {
+    const Fy = -F0;
+    const F = Array.from({ length: NR }, () => [0]);
+    const off = level === 'roof' ? PER : 0;
+    F[off + 1][0] = Fy; F[off + 2][0] = Fy * (x - XC);   // moment about plan centre = (x - 15.6) * Fy
+    const ur = solveMulti(Kr, F).map((r) => r[0]);
+    const uf = new Float64Array(NF);
+    for (let i = 0; i < NF; i++) { let s = 0; for (let j = 0; j < NR; j++) s += T[i][j] * ur[j]; uf[i] = s; }
+    // y force the column puts on the node/ground at its bottom end = minus the element end force (k*u) there
+    const bottomShear = (e) => {
+      const d = [];
+      for (let i = 0; i < 12; i++) d.push(uf[(i < 6 ? e.n1 : e.n2) * 6 + (i % 6)]);
+      let s = 0; for (let j = 0; j < 12; j++) s += e.kg[1][j] * d[j];
+      return -s / 1e3;
+    };
+    const base = [], upper = [];
+    for (let ix = 0; ix < NX; ix++) for (let iy = 0; iy < NY; iy++) { base.push(bottomShear(colElem(ix, iy, 0))); upper.push(bottomShear(colElem(ix, iy, 1))); }
+    const sb = base.reduce((a, b) => a + b, 0), su = upper.reduce((a, b) => a + b, 0);
+    const wantU = level === 'roof' ? -100 : 0;
+    if (Math.abs(sb + 100) > 1e-6 || Math.abs(su - wantU) > 1e-6) throw new Error(`sum check failed: ${level} x=${x} base=${sb} upper=${su}`);
+    out.cases.push({ level, x, base, upper });
+  }
+  process.stdout.write(JSON.stringify(out) + '\n');
+}

@@ -1,6 +1,6 @@
 import { defineConfig } from "astro/config";
 
-// The Pages workflow sets both. A project repository needs a base path; a user site or custom domain doesn't.
+// The Pages workflow sets both. A project repository needs a base path; a user site doesn't.
 const site = process.env.SITE_URL || "https://crunchybrunch.github.io/";
 const base = process.env.SITE_BASE_PATH || "/";
 

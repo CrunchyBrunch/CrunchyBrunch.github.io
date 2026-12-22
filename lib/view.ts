@@ -42,3 +42,7 @@ export const minus = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2]
 export const heroCamera: Camera = { az: 34, el: 21, spanX: 36, spanY: 18.5, target: [0, 0, 3.2] };
 /** Phones are narrow, so the building turns to use the height. */
 export const phoneCamera: Camera = { az: 54, el: 24, spanX: 33.5, spanY: 22, target: [0.6, -0.4, 3] };
+
+/** The wind article's first drawing: turned so the wall faces you. */
+export const wallCamera: Camera = { az: 31, el: 25, spanX: 36.5, spanY: 19.5, target: [0.2, 0, 2.9] };
+export const phoneWallCamera: Camera = { az: 46, el: 27, spanX: 34.5, spanY: 21, target: [1.1, -0.4, 2.8] };

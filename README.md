@@ -19,7 +19,7 @@ Open `http://localhost:3000/`.
 | `pnpm test` | Solver, building and content tests |
 | `pnpm build` | TypeScript check, then the static site in `out/` |
 | `pnpm build:static` | The static site only. The Pages workflow uses this. |
-| `pnpm share-images` | Redraws `public/og/` from the built site. Needs Edge or Chrome. |
+| `pnpm share-images` | Redraws `public/og/` from the built site. Add a name, such as `wind`, to redraw one. Needs Edge or Chrome. |
 
 The site is [Astro](https://astro.build/). It builds to plain HTML. The homepage building is TypeScript and WebGL 2 with no framework and no 3D library.
 
@@ -28,6 +28,7 @@ The site is [Astro](https://astro.build/). It builds to plain HTML. The homepage
 - Profile and links: `data/site.ts`
 - Project cards and case studies: `data/projects.ts`
 - Homepage: `src/pages/index.astro`. The five stages: `src/components/Building.astro`
+- The article on wind: `src/pages/wind.astro`. Its mechanics are in `lib/wind.ts`, its drawings in `lib/wind-figures.ts` and its live sentences in `lib/wind-words.ts`.
 - Cedar Annex, the fictional building: `data/cedar-annex.ts`, described in `docs/cedar-annex.md`. Run `pnpm test` after changing it.
 - Solver and geometry: `lib/`. Live view and controls: `src/scripts/`
 - Styles: `src/styles/`
@@ -58,12 +59,14 @@ The workflow supports both a user-site repository such as `CrunchyBrunch.github.
 
 ## Custom domain
 
-After purchasing and approving a domain:
+GitHub ignores a `CNAME` file when a workflow deploys the site, so the domain is set in **Settings → Pages**. The workflow only needs to know the address, for links, the sitemap and share images. Do these in order:
 
-1. Add an Actions repository variable named `CUSTOM_DOMAIN` with the bare domain, such as `brooksestadt.com`.
-2. Add the DNS records GitHub Pages requests.
-3. Run the deployment workflow again. It will build without a repository base path and create the required `CNAME` file.
-4. Enable **Enforce HTTPS** in GitHub Pages after DNS verification succeeds.
+1. Buy the domain. In your GitHub profile settings, open **Pages**, add the domain and create the `TXT` record it asks for. This stops anyone else from claiming it on GitHub.
+2. In this repository, open **Settings → Pages** and enter the domain under **Custom domain**.
+3. At the registrar, add the DNS records that [GitHub's guide](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site) lists for an apex domain, and a `CNAME` record for `www` that points to `crunchybrunch.github.io`.
+4. Add an Actions repository variable named `CUSTOM_DOMAIN` with the bare domain. Run the deploy workflow.
+5. When GitHub shows the DNS check as passed, turn on **Enforce HTTPS**.
+6. Check that the old address forwards to the new one. The QR codes in `share/` use the old address.
 
 Do not add a sample domain before it is owned.
 

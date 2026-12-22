@@ -1,12 +1,22 @@
 ---
 /** The first view of Cedar Annex, drawn at build time. It shows before the live one starts, and without JavaScript. */
 import { levels } from "../../data/cedar-annex";
-import { depth, length } from "../../lib/building";
+import { columnStates, depth, length, settle, ZERO } from "../../lib/building";
 import { emitBuilding } from "../../lib/solids";
+import { pressArrow, traceSegments, wallPoint } from "../../lib/trace";
 import { basis, dot, minus, place, type Camera, type Vec3 } from "../../lib/view";
+import type { LoadPath } from "../../lib/wind";
 
-interface Props { camera: Camera; class?: string }
-const { camera, class: extra } = Astro.props;
+interface Props {
+  camera: Camera;
+  class?: string;
+  /** Draw a push on the wall and its way to the ground, with the building bent by it. */
+  trace?: LoadPath;
+  magnify?: number;
+  label?: string;
+}
+const { camera, class: extra, trace, magnify = 0, label = "Cedar Annex, a fictional two-storey building frame, five columns long and three deep." } = Astro.props;
+const u = trace ? settle(trace.loads) : ZERO;
 
 const S = 40;
 const b = basis(camera);
@@ -19,7 +29,8 @@ const oneWay = (points: Vec3[]) => {
   return path(area < 0 ? [...points].reverse() : points);
 };
 interface Item { d: string; fill: string }
-const members = new Map<string, { faces: Item[]; at: Vec3; count: number }>();
+interface Strip { near: Vec3[]; far: Vec3[]; fill: string }
+const members = new Map<string, { faces: Strip[]; at: Vec3; count: number }>();
 const shadow: string[] = [];
 emitBuilding({
   face(p, q, r, s, n, part) {
@@ -30,20 +41,33 @@ emitBuilding({
     members.set(key, { ...member, at: [member.at[0] + middle[0], member.at[1] + middle[1], member.at[2] + middle[2]], count: member.count + 1 });
     if (dot(n, b.into) >= -0.01) return;
     if (part.kind === "roof" && Math.abs(n[2]) < 0.5 && Math.abs(r[2] - p[2]) < 0.05) return;
-    member.faces.push({ d: path([p, q, r, s]), fill: `${part.kind}-${n[2] > 0.5 ? "a" : Math.abs(n[1]) > 0.5 ? "b" : "c"}` });
+    // A bent member is a row of short faces. Join them into one strip, so no seams show.
+    const last = member.faces.at(-1);
+    if (last && last.near.at(-1) === p && last.far.at(-1) === q) { last.near.push(s); last.far.push(r); return; }
+    member.faces.push({ near: [p, s], far: [q, r], fill: `${part.kind}-${n[2] > 0.5 ? "a" : Math.abs(n[1]) > 0.5 ? "b" : "c"}` });
   },
   edge() {},
-}, { steps: 1 });
+}, { u, magnify, steps: trace ? 4 : 1 });
 // Far members first, by where they stand on the plan; at the same spot, lower ones first.
-const order = [...members.values()].map((m) => ({ faces: m.faces, far: (m.at[0] * b.into[0] + m.at[1] * b.into[1]) / m.count, z: m.at[2] / m.count }))
+const order = [...members.values()].map((m) => ({ faces: m.faces.map((f): Item => ({ d: path([...f.far, ...f.near.reverse()]), fill: f.fill })), far: (m.at[0] * b.into[0] + m.at[1] * b.into[1]) / m.count, z: m.at[2] / m.count }))
   .sort((p, q) => (Math.abs(q.far - p.far) > 0.01 ? q.far - p.far : p.z - q.z));
 const items = order.flatMap((m) => m.faces);
 const slab = (z: number) => path([place(0, 0, z), place(length, 0, z), place(length, depth, z), place(0, depth, z)]);
 const w = camera.spanX * S;
 const h = camera.spanY * S;
+
+const open = (points: readonly Vec3[]) => `M${points.map((p) => flat(p).map((v) => v.toFixed(0)).join(" ")).join("L")}`;
+const wall = trace && [0, levels.second].map((z, i) => path([wallPoint(0, z, u, magnify), wallPoint(length, z, u, magnify), wallPoint(length, i ? levels.roof : levels.second, u, magnify), wallPoint(0, i ? levels.roof : levels.second, u, magnify)])).join("");
+const segments = trace ? traceSegments(trace, columnStates(u), u, magnify) : [];
+const push = trace && pressArrow(trace, u, magnify);
 ---
-<svg class:list={["still", extra]} viewBox={`${-w / 2} ${-h / 2} ${w} ${h}`} role="img" aria-label="Cedar Annex, a fictional two-storey building frame, five columns long and three deep.">
+<svg class:list={["still", extra]} viewBox={`${-w / 2} ${-h / 2} ${w} ${h}`} role="img" aria-label={label}>
   <path class="s" d={shadow.join("")} />
   <g>{items.map((item) => <path class={item.fill} d={item.d} />)}</g>
-  <path class="g" d={slab(levels.second) + slab(levels.roof)} />
+  {!trace && <path class="g" d={slab(levels.second) + slab(levels.roof)} />}
+  {trace && push && <>
+    <path class="w" d={wall} />
+    {segments.map((s) => <path class:list={["t", s.force < 0 && "is-against"]} d={open([s.a, s.b])} style={`stroke-width:${Math.max(1, (Math.abs(s.force) / trace.force) * 24).toFixed(1)}px`} />)}
+    <path class="t" d={open([push.tail, push.tip])} style="stroke-width:6px" />
+  </>}
 </svg>

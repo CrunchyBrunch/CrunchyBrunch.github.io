@@ -7,7 +7,6 @@ import { concreteModulus, dampingRatio, floorMass, grid, levels } from "../../da
 import { centre, columnStates, frequencies, length, pushAt, settle, windForces } from "../../lib/building";
 import { solveFrame, type FrameModel } from "../../lib/frame";
 import { withBasePath } from "../../data/site";
-import { bracedFrame, GRAVITY, liftHeight, shareOut, stiffFrame, stopPressure, tip, weightPerMetre } from "../../lib/wind";
 
 // Everything in the tables is worked out when the site is built, by the same code the homepage runs.
 const E = 25e9;
@@ -67,26 +66,6 @@ const second = [
   { name: "Slowest sway", mine: hz, theirs: otherHz, unit: "Hz" },
 ];
 const gap = (a: number, b: number) => { const g = Math.abs(a / b - 1) * 100; return g < 0.0005 ? "none" : `${g.toFixed(g < 0.1 ? 3 : 1)}%`; };
-
-// The wind article. Both programs in tests/independent were written without sight of lib/.
-const run = (file: string, ...args: string[]) => JSON.parse(execFileSync(process.execPath, [join(process.cwd(), "tests/independent", file), ...args], { encoding: "utf8" }));
-const plane = run("plane-checks.mjs") as { portal: { depth: number; sway_mm: number; base_moment_kNm: number; zero_moment_height_m: number }[]; braced: { diagonal_axial_force_kN: number; sway_mm: number } };
-const bays = plane.portal.filter((row) => row.depth !== 0.3).flatMap((row) => {
-  const f = stiffFrame(row.depth);
-  const name = `${row.depth * 1000} mm beam`;
-  return [
-    { name: `${name}: sway`, mine: f.sway * 1e3, theirs: row.sway_mm, unit: "mm" },
-    { name: `${name}: bending at the foot`, mine: f.base / 1e3, theirs: row.base_moment_kNm, unit: "kN·m" },
-  ];
-});
-bays.push({ name: "Diagonal: pull in the bar", mine: bracedFrame().force / 1e3, theirs: Math.abs(plane.braced.diagonal_axial_force_kN), unit: "kN" }, { name: "Diagonal: sway", mine: bracedFrame().sway * 1e3, theirs: plane.braced.sway_mm, unit: "mm" });
-const spots = (run("space-frame.mjs", "--columns").cases as { level: "roof" | "second"; x: number; base: number[] }[]).map((spot) => {
-  const mine = shareOut(spot.level, spot.x).lower.map((v) => v / 1e3);
-  const worst = Math.max(...mine.map((v, i) => Math.abs(v + spot.base[i])));
-  const most = mine.reduce((best, v, i) => (Math.abs(v) > Math.abs(mine[best]) ? i : best), 0);
-  return { ...spot, worst, mine: mine[most], theirs: -spot.base[most], column: `${Math.floor(most / 3) + 1}${"ABC"[most % 3]}` };
-});
-const annex = tip(levels.roof);
 const wind = windForces({ pressure: 1000, face: "long" });
 const kN = (n: number) => (n / 1e3).toFixed(1);
 ---
@@ -109,7 +88,7 @@ const kN = (n: number) => (n / 1e3).toFixed(1);
           <tr><th scope="row">Concrete stiffness</th><td>E = {concreteModulus / 1e9} GPa, uncracked</td><td>Set for this site</td></tr>
           <tr><th scope="row">Column bases</th><td>Fixed</td><td>Set for this site</td></tr>
           <tr><th scope="row">Floors</th><td>Rigid in their own plane</td><td>Set for this site</td></tr>
-          <tr><th scope="row">Floor masses</th><td>{floorMass.second / 1000} t at the second floor, {floorMass.roof / 1000} t at the roof</td><td>Set for this site, used for the sway, and for the weight in the wind article</td></tr>
+          <tr><th scope="row">Floor masses</th><td>{floorMass.second / 1000} t at the second floor, {floorMass.roof / 1000} t at the roof</td><td>Set for this site, used only for the sway</td></tr>
           <tr><th scope="row">Damping</th><td>{dampingRatio * 100}% of critical</td><td>Set for this site, used only for the sway</td></tr>
         </tbody>
       </table></div>
@@ -158,41 +137,12 @@ const kN = (n: number) => (n / 1e3).toFixed(1);
       <p>The small gaps are expected. Flat frames leave out the way a corner column shares its up-and-down movement between two frames, and the way beams twist.</p>
     </section>
 
-    <section aria-labelledby="wind-article">
-      <h2 id="wind-article">The wind article</h2>
-      <p><a href={withBasePath("/wind/")}>How a building carries wind</a> uses the same building. These are the parts it adds. First, what can be done by hand.</p>
-      <div class="table-scroll"><table class="table">
-        <thead><tr><th scope="col">Result</th><th scope="col">Working</th><th scope="col" class="num">Answer</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Pressure at 40 m/s</th><td>½ × 1.225 kg/m<sup>3</sup> × 40<sup>2</sup></td><td class="num">{stopPressure(40).toFixed(0)} Pa</td></tr>
-          <tr><th scope="row">Pull in the diagonal</th><td>100 kN × 7.0 ÷ 5.6</td><td class="num">{(bracedFrame().force / 1e3).toFixed(0)} kN</td></tr>
-          <tr><th scope="row">Squeeze at which that bar buckles (a push of {(bracedFrame().buckles / 1.25e3).toFixed(0)} kN)</th><td>π<sup>2</sup> × 200 GPa × (0.05<sup>4</sup> ÷ 12) ÷ 7.0<sup>2</sup></td><td class="num">{(bracedFrame().buckles / 1e3).toFixed(0)} kN</td></tr>
-          <tr><th scope="row">Foot plus head of one column</th><td>50 kN × 4.2 m</td><td class="num">{((stiffFrame(0.6).base + stiffFrame(0.6).top) / 1e3).toFixed(0)} kN·m</td></tr>
-          <tr><th scope="row">Tipping, Cedar Annex</th><td>{kN(annex.push)} kN × 7.8 m ÷ 2</td><td class="num">{(annex.moment / 1e3).toFixed(0)} kN·m</td></tr>
-          <tr><th scope="row">Weight for each meter of height</th><td>{(floorMass.second + floorMass.roof) / 1000} t × {GRAVITY} ÷ 7.8 m</td><td class="num">{kN(weightPerMetre)} kN</td></tr>
-          <tr><th scope="row">Height where the upwind edge carries nothing</th><td>{kN(weightPerMetre)} × 11.2 ÷ (1 kPa × 31.2 m)</td><td class="num">{liftHeight.toFixed(0)} m</td></tr>
-        </tbody>
-      </table></div>
-      <p>The last row sets the tipping, ½ × pressure × length × height<sup>2</sup>, equal to half the weight times the width. It assumes the building stands on its two long edges. Under a solid base, the edge starts to lift at a third of that height, when weight and tipping meet a sixth of the width from the middle.</p>
-      <p>Next, one bay of a frame. My numbers come from formulas. The others come from a second solver, written by Kiro from a description of the bay.</p>
-      <div class="table-scroll"><table class="table">
-        <thead><tr><th scope="col">100 kN at the top</th><th scope="col" class="num">Formula</th><th scope="col" class="num">Second solver</th><th scope="col" class="num">Gap</th></tr></thead>
-        <tbody>{bays.map((row) => <tr><th scope="row">{row.name}</th><td class="num">{row.mine.toFixed(2)} {row.unit}</td><td class="num">{row.theirs.toFixed(2)} {row.unit}</td><td class="num">{gap(row.mine, row.theirs)}</td></tr>)}</tbody>
-      </table></div>
-      <p>Last, the numbers at the column bases when you press the wall. The full 3D model was pushed with 100 kN at eight places. The table shows the column that takes the most, and the largest gap among all fifteen.</p>
-      <div class="table-scroll"><table class="table">
-        <thead><tr><th scope="col">Push</th><th scope="col">Column</th><th scope="col" class="num">This site</th><th scope="col" class="num">Full 3D</th><th scope="col" class="num">Largest gap</th></tr></thead>
-        <tbody>{spots.map((s) => <tr><th scope="row">{s.level === "roof" ? "Roof" : "Second floor"}, {s.x.toFixed(1)} m from grid 1</th><td>{s.column}</td><td class="num">{s.mine.toFixed(2)} kN</td><td class="num">{s.theirs.toFixed(2)} kN</td><td class="num">{s.worst.toFixed(2)} kN</td></tr>)}</tbody>
-      </table></div>
-      <p>So a number under a column can be off by up to {Math.max(...spots.map((s) => s.worst)).toFixed(1)} of the 100 kN, because the site treats the building as flat frames.</p>
-    </section>
-
     <section aria-labelledby="stops">
       <h2 id="stops">Where it stops</h2>
       <ul class="points">
         <li>It is a teaching model, not a design. Nothing here is a design value.</li>
         <li>Real concrete cracks and gets softer. Halve the stiffness and every movement on the page doubles.</li>
-        <li>The frames carry no self-weight. There is no second-order effect, no foundation movement and no cladding or walls to stiffen it.</li>
+        <li>There is no self-weight, no second-order effect, no foundation movement and no cladding or walls to stiffen it.</li>
         <li>The wind pressure is one number you choose. It isn't a code pressure, and suction on the far wall is left out.</li>
         <li>Movement is drawn 150 times larger than it is, and says so.</li>
         <li>The B4 comparison in the Check stage uses grid line C alone, with an upright load.</li>
@@ -201,7 +151,7 @@ const kN = (n: number) => (n / 1e3).toFixed(1);
 
     <section aria-labelledby="who">
       <h2 id="who">Who did what</h2>
-      <p>I set the problem and the building, and I'm responsible for what this site claims. Claude Code (Anthropic) wrote the solver and the page under my direction. The full 3D check and the second frame solver were written by another AI agent, Kiro, which didn't see the first solver. Agreement between them is evidence that the arithmetic is right. It doesn't replace an engineer's review, and no engineer has reviewed it yet.</p>
+      <p>I set the problem and the building, and I'm responsible for what this site claims. Claude Code (Anthropic) wrote the solver and the page under my direction. The full 3D check was written by a second AI agent, Kiro, which didn't see the first solver. Agreement between them is evidence that the arithmetic is right. It doesn't replace an engineer's review, and no engineer has reviewed it yet.</p>
       <p>The code and tests are <a href="https://github.com/CrunchyBrunch/CrunchyBrunch.github.io">on GitHub</a>. Found something wrong? <a href={withBasePath("/#contact")}>Tell me</a>.</p>
     </section>
   </div>

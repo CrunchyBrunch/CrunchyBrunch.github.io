@@ -3,12 +3,13 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { columnStates, depth, length, settle } from "../lib/building.ts";
+import { columnStates, depth, length, pointMotion, settle } from "../lib/building.ts";
 import { solveFrame } from "../lib/frame.ts";
 import { traceSegments, wallPoint, wallSpot } from "../lib/trace.ts";
 import { basis, dot, wallCamera } from "../lib/view.ts";
 import * as figures from "../lib/wind-figures.ts";
 import * as wind from "../lib/wind.ts";
+import * as words from "../lib/wind-words.ts";
 
 const near = (actual, expected, share, what = "") =>
   assert.ok(Math.abs(actual - expected) <= Math.max(Math.abs(expected) * share, 1e-9), `${what}: ${actual} against ${expected}`);
@@ -43,7 +44,7 @@ test("a push anywhere on the wall arrives in full at every step", () => {
   }
 });
 
-test("a push at one end: the far end pushes back, and the middle frame doesn't notice", () => {
+test("a push at one end: the far frame takes force the other way, and the middle frame doesn't notice", () => {
   const end = wind.shareOut("roof", length);
   const middle = wind.shareOut("roof", length / 2);
   assert.ok(end.frames[0] < 0 && end.frames[4] > 0);
@@ -87,6 +88,8 @@ test("braced frame: a 3-4-5 triangle, formula against solver", () => {
   near(wind.bay.diagonal, 7, 1e-12);
   near(hand.force, 125e3, 1e-12);
   near(hand.stress, 50e6, 1e-12);
+  near(hand.buckles, (Math.PI ** 2 * 200e9 * 0.05 ** 4) / 12 / 49, 1e-12);
+  assert.ok(hand.buckles < hand.force / 5, "the article says this bar would buckle if squeezed");
   const result = frame(0.6, { braced: true });
   near(result.endForces.get("ac")[3], hand.force, 1e-3, "force");
   near(result.displacements.get("c")[0], hand.sway, 1e-3, "sway");
@@ -163,4 +166,24 @@ test("dragging on a flat drawing reads back the value it was drawn with", () => 
       assert.ok(Math.abs(drawing.read(...at(drawing.markup)) - value) <= slack, `${draw.name} ${w}: ${drawing.read(...at(drawing.markup))}`);
     }
   }
+});
+
+test("when the page says a line swings the other way, it does", () => {
+  for (let x = 0; x <= length; x += 0.8) for (let z = 0.2; z <= 7.8; z += 0.4) {
+    const path = wind.followPush(x, z);
+    const said = words.pressWords(path);
+    const u = settle(path.loads);
+    for (const line of [1, 5]) {
+      if (!new RegExp(`Lines?[ 1-5and]*${line}[ 1-5and]* swings? the other`).test(said)) continue;
+      const end = line === 1 ? 0 : length;
+      assert.ok(Math.max(-pointMotion(u, "roof", end, 0)[1], -pointMotion(u, "second", end, 0)[1]) < 0, `${x} ${z}: ${said}`);
+    }
+    const numbers = [...said.matchAll(/(\d+) kN (?:goes|to|straight)/g)].map((m) => Number(m[1]));
+    assert.equal(sum(numbers), 100, said);
+  }
+});
+
+test("a solid base lifts at a third of the height: the weight meets the ground a sixth of the width off", () => {
+  const t = wind.tip(wind.liftHeight / 3);
+  near(t.moment / t.weight, depth / 6, 1e-9);
 });

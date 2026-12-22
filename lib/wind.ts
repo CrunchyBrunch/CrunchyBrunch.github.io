@@ -125,7 +125,12 @@ export function bracedFrame(push: number = PUSH) {
   const slope = bay.diagonal / bay.width;
   const area = brace.side ** 2;
   const force = push * slope;
-  return { force, stress: force / area, sway: (force * bay.diagonal * slope) / (brace.E * area) };
+  return {
+    force, stress: force / area,
+    sway: (force * bay.diagonal * slope) / (brace.E * area),
+    /** Squeeze at which the bar bows sideways, N: Euler's π²EI ÷ L², pinned ends. The push doesn't change it. */
+    buckles: (Math.PI ** 2 * brace.E * (brace.side ** 4 / 12)) / bay.diagonal ** 2,
+  };
 }
 
 // 6. Tipping -----------------------------------------------------------------------------------

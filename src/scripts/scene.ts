@@ -1,13 +1,11 @@
 /** The live Cedar Annex: camera, forces, movement and labels. The stages tell it what to show. */
 import { grid, levels } from "../../data/cedar-annex";
 import {
-  centre, columnStates, length, depth, pointMotion, pushAt, settle, Sway, xs, ys, ZERO,
+  centre, length, depth, pointMotion, pushAt, settle, Sway, xs, ys, ZERO,
   type ColumnState, type Face, type Floors, type Level,
 } from "../../lib/building";
 import { columnPath, emitBuilding, type Part } from "../../lib/solids";
-import { pressArrow, traceSegments, wallPoint, wallSpot } from "../../lib/trace";
-import type { LoadPath } from "../../lib/wind";
-import { basis, dot, heroCamera, minus, phoneCamera, phoneWallCamera, place, wallCamera, type Basis, type Camera, type Vec3 } from "../../lib/view";
+import { basis, dot, heroCamera, minus, phoneCamera, place, type Basis, type Camera, type Vec3 } from "../../lib/view";
 import { Faces, Lines, Renderer, type Rgba } from "./gl";
 
 /** Movement is drawn this many times larger than it is. Printed on the page. */
@@ -19,7 +17,6 @@ const STEPS = 8;
 const hex = (value: string, alpha = 1): Rgba => [
   parseInt(value.slice(1, 3), 16) / 255, parseInt(value.slice(3, 5), 16) / 255, parseInt(value.slice(5, 7), 16) / 255, alpha,
 ];
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const fade = (color: Rgba, alpha: number): Rgba => [color[0], color[1], color[2], color[3] * alpha];
 
 /** Colors come from src/styles/tokens.css, so the model and the page can't drift apart. */
@@ -34,8 +31,6 @@ const SHADOW = token("shadow");
 const CONCRETE = material("concrete");
 const STEEL = material("steel");
 const PICKED = material("picked");
-/** A share that runs against the wind. */
-const AGAINST: Rgba = [mix(FORCE[0], 1, 0.5), mix(FORCE[1], 1, 0.5), mix(FORCE[2], 1, 0.5), 1];
 const WRONG = { top: FORCE, front: FORCE, side: FORCE, under: FORCE };
 
 export interface Pose extends Camera {
@@ -62,15 +57,12 @@ export const poses = {
   check: { ...plain, az: 0, el: 90, spanX: 37.5, spanY: 19, target: [-0.9, -0.6, 4.2], cutZ: 4.32, shadow: 0, floors: 0.6 },
 } as const satisfies Record<string, Pose>;
 
-/** The wind article: press on the wall. */
-export const press: Pose = { ...wallCamera, ...plain, bases: 1 };
-export const phonePress: Pose = { ...phoneWallCamera, ...plain, bases: 1 };
-
 /** The first view on phones. */
 export const phoneHero: Pose = { ...phoneCamera, ...plain };
 
 export type StageName = keyof typeof poses;
 
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 function mixPose(a: Pose, b: Pose, t: number): Pose {
   const out: Record<string, unknown> = { target: a.target.map((v, i) => mix(v, b.target[i], t)) };
   for (const key of Object.keys(a) as (keyof Pose)[]) if (key !== "target") out[key] = mix(a[key], b[key], t);
@@ -103,9 +95,6 @@ export class Scene {
   marked: string | null = null;
   wrong: string | null = null;
   layers: Partial<Pick<Pose, "wall" | "floorForces" | "moments" | "bases">> = {};
-  /** Where a push on the wall goes. With this set, the wall can be pressed and the frame can't be pulled. */
-  trace: LoadPath | null = null;
-  onPress: (x: number, z: number) => void = () => {};
   /** Called after each drawn frame, to place things over the drawing. */
   onFrame: (project: (p: Vec3) => readonly [number, number]) => void = () => {};
   onPull: (state: { force: number; roof: number; held: boolean }) => void = () => {};
@@ -116,9 +105,6 @@ export class Scene {
   private layerNow = { wall: 0, floorForces: 0, moments: 0, bases: 0 };
   private turn = { az: 0, el: 0 };
   private turning = false;
-  private pressing = false;
-  /** How far the path has run, 0 to 1. */
-  private run = 1;
   private rect = { x: 0, y: 0, w: 1, h: 1 };
   private view: { basis: Basis; target: Vec3; scale: number; ox: number; oy: number } = { basis: basis(heroCamera), target: [0, 0, 0], scale: 1, ox: 0, oy: 0 };
   private dpr = 1;
@@ -126,7 +112,7 @@ export class Scene {
   private last = 0;
   private visible = true;
   private readonly labels = new Map<number, HTMLElement>();
-  private readonly buffers = { ground: new Lines(), solid: new Faces(), edges: new Lines(), glass: new Faces(), marks: new Faces(), markLines: new Lines(), over: new Faces(), overLines: new Lines() };
+  private readonly buffers = { ground: new Lines(), solid: new Faces(), edges: new Lines(), glass: new Faces(), marks: new Faces(), markLines: new Lines() };
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -153,15 +139,6 @@ export class Scene {
 
   setLoads(loads: Floors): void {
     this.loads = loads;
-    this.wake();
-  }
-
-  /** Start already moved, without swaying there. */
-  stand(u: Floors): void { this.sway.place(u); }
-
-  /** Run the path again from the spot on the wall. */
-  follow(): void {
-    this.run = reduced.matches ? 1 : 0;
     this.wake();
   }
 
@@ -214,7 +191,6 @@ export class Scene {
       if (Math.abs(gap) < 0.01 || reduced.matches) this.layerNow[key] = goal;
       else { this.layerNow[key] += gap * (1 - Math.exp(-seconds * 11)); busy = true; }
     }
-    if (this.run < 1) { this.run = Math.min(1, this.run + seconds / 1.1); busy = true; }
     this.draw();
     if ((busy || this.pull) && this.visible) this.frameId = requestAnimationFrame((next) => this.tick(next));
   }
@@ -263,10 +239,8 @@ export class Scene {
     if (this.layerNow.wall > 0.01) this.drawWall();
     if (this.layerNow.floorForces > 0.01) this.drawFloorForces(u, labels);
     if (this.layerNow.moments > 0.01) this.drawMoments(states, u);
-    // On the wall page the numbers are the settled ones, so they agree with the words while the building still sways.
-    if (this.layerNow.bases > 0.01) this.drawBases(this.trace ? columnStates(settle(this.loads)) : states, labels);
+    if (this.layerNow.bases > 0.01) this.drawBases(states, labels);
     if (this.pull) this.drawPull(u, labels);
-    if (this.trace) this.drawTrace(this.trace, states, u, labels);
 
     this.renderer.render({
       basis: this.view.basis, target: this.view.target, scale: this.view.scale * px,
@@ -332,7 +306,7 @@ export class Scene {
   }
 
   /** An arrow in space. Its head is flat and always faces the viewer, as on a drawing. */
-  private arrow(tail: Vec3, tip: Vec3, color: Rgba, width: number, head: number, heads = this.buffers.marks, lines = this.buffers.markLines): void {
+  private arrow(tail: Vec3, tip: Vec3, color: Rgba, width: number, head: number): void {
     const d = minus(tip, tail);
     const L = Math.hypot(...d);
     if (L < 1e-3) return;
@@ -346,8 +320,8 @@ export class Scene {
     const r = head * 0.3 / seen;
     const neck: Vec3 = [tip[0] - e[0] * size, tip[1] - e[1] * size, tip[2] - e[2] * size];
     const side = (k: number): Vec3 => [neck[0] + across[0] * r * k, neck[1] + across[1] * r * k, neck[2] + across[2] * r * k];
-    lines.add(tail, [neck[0] + e[0] * size * 0.3, neck[1] + e[1] * size * 0.3, neck[2] + e[2] * size * 0.3], color, width * this.dpr);
-    heads.triangle(side(1), side(-1), tip, color);
+    this.buffers.markLines.add(tail, [neck[0] + e[0] * size * 0.3, neck[1] + e[1] * size * 0.3, neck[2] + e[2] * size * 0.3], color, width * this.dpr);
+    this.buffers.marks.triangle(side(1), side(-1), tip, color);
   }
 
   private drawWall(): void {
@@ -411,8 +385,7 @@ export class Scene {
   }
 
   private drawBases(states: readonly ColumnState[], labels: Label[]): void {
-    const a = this.layerNow.bases * (this.trace ? Math.max(0, (this.run - 0.85) / 0.15) : 1);
-    if (a < 0.01) return;
+    const a = this.layerNow.bases;
     const most = Math.max(...states.map((s) => Math.hypot(...s.base)), 1);
     for (const state of states) {
       const force = Math.hypot(...state.base);
@@ -422,32 +395,8 @@ export class Scene {
       const start = 0.35;
       const tip = place(state.x + e[0] * (start + reach), state.y + e[1] * (start + reach), 0.05);
       this.arrow(place(state.x + e[0] * start, state.y + e[1] * start, 0.05), tip, fade(FORCE, a), 2.6, 0.7);
-      if (this.rect.w > 460) labels.push({ text: this.trace ? (-state.base[1] / 1e3).toFixed(1).replace("-", "−") : (Math.abs(state.base[this.wind.face === "long" ? 1 : 0]) / 1e3).toFixed(1), at: place(state.x, state.y, 0), className: "reaction", dx: 0, dy: 13, alpha: a });
+      if (this.rect.w > 460) labels.push({ text: (Math.abs(state.base[this.wind.face === "long" ? 1 : 0]) / 1e3).toFixed(1), at: place(state.x, state.y, 0), className: "reaction", dx: 0, dy: 13, alpha: a });
     }
-  }
-
-  /** The wall, the push on it, and the force running down to the ground. Line width is force. */
-  private drawTrace(path: LoadPath, states: readonly ColumnState[], u: Floors, labels: Label[]): void {
-    const { glass, markLines, over, overLines } = this.buffers;
-    const at = (x: number, z: number) => wallPoint(x, z, u, MAGNIFY);
-    for (const [low, high] of [[levels.ground, levels.second], [levels.second, levels.roof]] as const) {
-      glass.quad(at(0, low), at(length, low), at(length, high), at(0, high), fade(SETTING, 0.17));
-    }
-    for (const z of [levels.ground, levels.second, levels.roof]) markLines.add(at(0, z), at(length, z), SETTING, this.dpr);
-    for (const x of [0, length]) for (const [a, b] of [[levels.ground, levels.second], [levels.second, levels.roof]] as const) markLines.add(at(x, a), at(x, b), SETTING, this.dpr);
-
-    const perNewton = ((this.rect.w > 460 ? 24 : 15) / path.force) * this.dpr;
-    const segments = traceSegments(path, states, u, MAGNIFY);
-    const front = this.run * Math.max(...segments.map((s) => s.from + s.length));
-    for (const { a, b, force, from, length: run } of segments) {
-      if (from >= front) continue;
-      const t = run > 0 ? Math.min(1, (front - from) / run) : 1;
-      const end: Vec3 = [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
-      overLines.add(a, end, force < 0 ? AGAINST : FORCE, Math.max(1 * this.dpr, Math.abs(force) * perNewton));
-    }
-    const { tail, tip } = pressArrow(path, u, MAGNIFY);
-    this.arrow(tail, tip, FORCE, 6, 1.5, over, overLines);
-    labels.push({ text: `${Math.round(path.force / 1e3)} kN`, at: tail, className: "force", dy: 18 });
   }
 
   private pullEnds(u: Floors): { from: Vec3; to: Vec3 } {
@@ -522,22 +471,14 @@ export class Scene {
     const { canvas } = this;
     let start: { x: number; y: number; az: number; el: number } | null = null;
     const where = (event: PointerEvent) => { const r = canvas.getBoundingClientRect(); return [event.clientX - r.left, event.clientY - r.top] as const; };
-    const canGrab = () => this.pose.el < 60 && !this.trace;
-    /** The spot on the wall under the pointer, or null. */
-    const spot = (x: number, y: number) => {
-      const { basis: b, target, scale, ox, oy } = this.view;
-      return wallSpot((x - ox) / scale + dot(target, b.right), (oy - y) / scale + dot(target, b.up), b, this.sway.u as unknown as Floors, MAGNIFY);
-    };
-    const pressAt = (x: number, y: number) => { const at = spot(x, y); this.onPress(Math.min(length, Math.max(0, at.x)), Math.min(levels.roof, Math.max(0, at.z))); };
-    const onWall = (x: number, y: number) => { const at = spot(x, y); return at.x > -0.6 && at.x < length + 0.6 && at.z > -0.5 && at.z < levels.roof + 0.5; };
+    const canGrab = () => this.pose.el < 60;
 
     canvas.addEventListener("pointerdown", (event) => {
       if (event.button !== 0) return;
       const [x, y] = where(event);
       const grabbed = canGrab() ? this.grabPoint(x, y, event.pointerType === "mouse" ? 42 : 64) : null;
       start = { x: event.clientX, y: event.clientY, az: this.turn.az, el: this.turn.el };
-      if (this.trace && onWall(x, y)) { this.pressing = true; pressAt(x, y); this.follow(); }
-      else if (grabbed) this.pull = grabbed;
+      if (grabbed) this.pull = grabbed;
       else this.turning = true;
       canvas.setPointerCapture(event.pointerId);
       canvas.classList.add("is-held");
@@ -545,13 +486,12 @@ export class Scene {
     });
     canvas.addEventListener("pointermove", (event) => {
       if (!start) {
-        if (event.pointerType === "mouse") canvas.classList.toggle(this.trace ? "can-press" : "can-grab", this.trace ? onWall(...where(event)) : canGrab() && this.grabPoint(...where(event), 42) !== null);
+        if (event.pointerType === "mouse") canvas.classList.toggle("can-grab", canGrab() && this.grabPoint(...where(event), 42) !== null);
         return;
       }
       const dx = event.clientX - start.x;
       const dy = event.clientY - start.y;
-      if (this.pressing) pressAt(...where(event));
-      else if (this.pull) {
+      if (this.pull) {
         // Turn the drag on screen into a direction on the floor.
         const { right, up } = this.view.basis;
         const det = right[0] * up[1] - right[1] * up[0];
@@ -567,9 +507,7 @@ export class Scene {
         this.pull.fy = (-wy / angle) * force;
         this.report();
       } else {
-        const az = start.az - dx * 0.25;
-        // Keep the wall in front.
-        this.turn = { az: this.trace ? Math.max(-55 - this.pose.az, Math.min(62 - this.pose.az, az)) : az, el: Math.max(-this.pose.el, Math.min(80 - this.pose.el, start.el + dy * 0.2)) };
+        this.turn = { az: start.az - dx * 0.25, el: Math.max(-this.pose.el, Math.min(80 - this.pose.el, start.el + dy * 0.2)) };
       }
       this.wake();
     });
@@ -578,7 +516,6 @@ export class Scene {
       start = null;
       this.pull = null;
       this.turning = false;
-      this.pressing = false;
       canvas.classList.remove("is-held");
       this.report();
       this.wake();

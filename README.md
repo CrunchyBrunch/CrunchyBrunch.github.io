@@ -57,19 +57,6 @@ The workflow at `.github/workflows/deploy-pages.yml` builds and deploys the stat
 
 The workflow supports both a user-site repository such as `CrunchyBrunch.github.io` and an ordinary project repository. It computes the required base path automatically.
 
-## Custom domain
-
-GitHub ignores a `CNAME` file when a workflow deploys the site, so the domain is set in **Settings → Pages**. The workflow only needs to know the address, for links, the sitemap and share images. Do these in order:
-
-1. Buy the domain. In your GitHub profile settings, open **Pages**, add the domain and create the `TXT` record it asks for. This stops anyone else from claiming it on GitHub.
-2. In this repository, open **Settings → Pages** and enter the domain under **Custom domain**.
-3. At the registrar, add the DNS records that [GitHub's guide](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site) lists for an apex domain, and a `CNAME` record for `www` that points to `crunchybrunch.github.io`.
-4. Add an Actions repository variable named `CUSTOM_DOMAIN` with the bare domain. Run the deploy workflow.
-5. When GitHub shows the DNS check as passed, turn on **Enforce HTTPS**.
-6. Check that the old address forwards to the new one. The QR codes in `share/` use the old address.
-
-Do not add a sample domain before it is owned.
-
 ## Publication safety
 
 Before adding public case-study material:

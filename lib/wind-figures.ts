@@ -156,7 +156,7 @@ export function planFigure(at: number, w: number): Drawing {
   const reach = (small ? 62 : 92) / 60e3;
   frames.forEach((force, i) => {
     const [x, y] = moved(xs[i], 0);
-    // A frame that pushes back gets its arrow under the edge, pointing the other way.
+    // A frame that swings backward gets its arrow under the edge, pointing the other way.
     const from = force > 0 ? y - 6 : y + 8;
     const end = from - force * reach;
     out += arrow(x, from, x, end, Math.max(1.5, (Math.abs(force) / PUSH) * 12));

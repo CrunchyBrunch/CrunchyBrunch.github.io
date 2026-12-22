@@ -10,15 +10,19 @@ const list = (parts: readonly string[]) => (parts.length < 2 ? parts.join("") : 
 
 export function pressWords(path: LoadPath): string {
   const parts: string[] = [];
-  if (path.roof >= 500) parts.push(`${kN(path.roof, 0)} kN goes to the roof`);
-  if (path.second >= 500) parts.push(`${kN(path.second, 0)} kN to the second floor`);
-  if (path.ground >= 500) parts.push(`${kN(path.ground, 0)} kN straight into the ground`);
+  // The wall splits the push in two, so the second number is what the first leaves. That way they always add up.
+  const whole = Math.round(path.force / 1e3);
+  const [roof, ground] = [path.roof, path.ground].map((v) => Math.round(v / 1e3));
+  const second = whole - roof - ground;
+  if (roof) parts.push(`${roof} kN goes to the roof`);
+  if (second) parts.push(`${second} kN to the second floor`);
+  if (ground) parts.push(`${ground} kN straight into the ground`);
   if (parts.length && !parts[0].includes("goes") && !parts[0].includes("straight")) parts[0] = parts[0].replace("kN to", "kN goes to");
   else if (parts.length && parts[0].includes("straight")) parts[0] = parts[0].replace("kN straight", "kN goes straight");
   const most = path.lower.reduce((best, v, i) => (v > path.lower[best] ? i : best), 0);
   if (path.lower[most] < 500) return `${list(parts)}. The frames hardly feel it.`;
   const against = [1, 2, 3, 4, 5].filter((line) => path.lower[line * 3 - 3] + path.lower[line * 3 - 2] + path.lower[line * 3 - 1] < -500);
-  const back = against.length ? ` ${against.length > 1 ? `Lines ${list(against.map(String))} push` : `Line ${against[0]} pushes`} back.` : "";
+  const back = against.length ? ` ${against.length > 1 ? `Lines ${list(against.map(String))} swing` : `Line ${against[0]} swings`} the other way.` : "";
   return `${list(parts)}. Column ${columnName(most)} takes the most, ${kN(path.lower[most])} kN.${back}`;
 }
 
@@ -35,7 +39,7 @@ export function speedWords(speed: number): Words {
 
 export function floorWords(floor: number): Words {
   const f = wallForces(floor);
-  return { value: `${floor.toFixed(1)} m`, text: `${kN(f.roof)} + ${kN(f.second)} + ${kN(f.ground)} = ${kN(f.total)} kN. The middle one is always half.` };
+  return { value: `${floor.toFixed(1)} m`, text: `The three always add up to ${kN(f.total)} kN, and the second floor always takes half.` };
 }
 
 export function planWords(at: number): Words {
@@ -45,7 +49,7 @@ export function planWords(at: number): Words {
   const far = off > 0 ? 0 : 4;
   const near = 4 - far;
   const a = `Line ${near + 1} takes ${kN(frames[near])} kN.`;
-  const b = frames[far] < -50 ? `Line ${far + 1} pushes back with ${kN(-frames[far])}.` : `Line ${far + 1} takes only ${kN(Math.abs(frames[far]))}.`;
+  const b = frames[far] < -50 ? `Line ${far + 1} swings backward, ${kN(frames[far])} kN.` : `Line ${far + 1} takes only ${kN(Math.abs(frames[far]))} kN.`;
   return { value: `${Math.abs(off).toFixed(1)} m from the middle`, text: `The roof slides and turns. ${a} ${b}` };
 }
 

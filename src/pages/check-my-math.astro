@@ -109,7 +109,7 @@ const kN = (n: number) => (n / 1e3).toFixed(1);
           <tr><th scope="row">Concrete stiffness</th><td>E = {concreteModulus / 1e9} GPa, uncracked</td><td>Set for this site</td></tr>
           <tr><th scope="row">Column bases</th><td>Fixed</td><td>Set for this site</td></tr>
           <tr><th scope="row">Floors</th><td>Rigid in their own plane</td><td>Set for this site</td></tr>
-          <tr><th scope="row">Floor masses</th><td>{floorMass.second / 1000} t at the second floor, {floorMass.roof / 1000} t at the roof</td><td>Set for this site, used only for the sway</td></tr>
+          <tr><th scope="row">Floor masses</th><td>{floorMass.second / 1000} t at the second floor, {floorMass.roof / 1000} t at the roof</td><td>Set for this site, used for the sway, and for the weight in the wind article</td></tr>
           <tr><th scope="row">Damping</th><td>{dampingRatio * 100}% of critical</td><td>Set for this site, used only for the sway</td></tr>
         </tbody>
       </table></div>
@@ -166,13 +166,14 @@ const kN = (n: number) => (n / 1e3).toFixed(1);
         <tbody>
           <tr><th scope="row">Pressure at 40 m/s</th><td>½ × 1.225 kg/m<sup>3</sup> × 40<sup>2</sup></td><td class="num">{stopPressure(40).toFixed(0)} Pa</td></tr>
           <tr><th scope="row">Pull in the diagonal</th><td>100 kN × 7.0 ÷ 5.6</td><td class="num">{(bracedFrame().force / 1e3).toFixed(0)} kN</td></tr>
+          <tr><th scope="row">Squeeze at which that bar buckles (a push of {(bracedFrame().buckles / 1.25e3).toFixed(0)} kN)</th><td>π<sup>2</sup> × 200 GPa × (0.05<sup>4</sup> ÷ 12) ÷ 7.0<sup>2</sup></td><td class="num">{(bracedFrame().buckles / 1e3).toFixed(0)} kN</td></tr>
           <tr><th scope="row">Foot plus head of one column</th><td>50 kN × 4.2 m</td><td class="num">{((stiffFrame(0.6).base + stiffFrame(0.6).top) / 1e3).toFixed(0)} kN·m</td></tr>
           <tr><th scope="row">Tipping, Cedar Annex</th><td>{kN(annex.push)} kN × 7.8 m ÷ 2</td><td class="num">{(annex.moment / 1e3).toFixed(0)} kN·m</td></tr>
           <tr><th scope="row">Weight for each meter of height</th><td>{(floorMass.second + floorMass.roof) / 1000} t × {GRAVITY} ÷ 7.8 m</td><td class="num">{kN(weightPerMetre)} kN</td></tr>
           <tr><th scope="row">Height where the upwind edge carries nothing</th><td>{kN(weightPerMetre)} × 11.2 ÷ (1 kPa × 31.2 m)</td><td class="num">{liftHeight.toFixed(0)} m</td></tr>
         </tbody>
       </table></div>
-      <p>The last row sets the tipping, ½ × pressure × length × height<sup>2</sup>, equal to half the weight times the width.</p>
+      <p>The last row sets the tipping, ½ × pressure × length × height<sup>2</sup>, equal to half the weight times the width. It assumes the building stands on its two long edges. Under a solid base, the edge starts to lift at a third of that height, when weight and tipping meet a sixth of the width from the middle.</p>
       <p>Next, one bay of a frame. My numbers come from formulas. The others come from a second solver, written by Kiro from a description of the bay.</p>
       <div class="table-scroll"><table class="table">
         <thead><tr><th scope="col">100 kN at the top</th><th scope="col" class="num">Formula</th><th scope="col" class="num">Second solver</th><th scope="col" class="num">Gap</th></tr></thead>
@@ -191,7 +192,7 @@ const kN = (n: number) => (n / 1e3).toFixed(1);
       <ul class="points">
         <li>It is a teaching model, not a design. Nothing here is a design value.</li>
         <li>Real concrete cracks and gets softer. Halve the stiffness and every movement on the page doubles.</li>
-        <li>There is no self-weight, no second-order effect, no foundation movement and no cladding or walls to stiffen it.</li>
+        <li>The frames carry no self-weight. There is no second-order effect, no foundation movement and no cladding or walls to stiffen it.</li>
         <li>The wind pressure is one number you choose. It isn't a code pressure, and suction on the far wall is left out.</li>
         <li>Movement is drawn 150 times larger than it is, and says so.</li>
         <li>The B4 comparison in the Check stage uses grid line C alone, with an upright load.</li>

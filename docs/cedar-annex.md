@@ -32,7 +32,7 @@ The SDI repository also has `scripts/generate_synthetic.py`. It draws two sheets
 | Roof beams | Steel, pinned at both ends | S-102. "Pinned" set for this site. |
 | Concrete | E = 25 GPa, uncracked gross sections | Set for this site |
 | Floors | Rigid in their own plane | Set for this site |
-| Floor masses | 210 t at the second floor, 45 t at the roof. Used only for the sway. | Set for this site |
+| Floor masses | 210 t at the second floor, 45 t at the roof. Used for the sway, and for the weight in the wind article. | Set for this site |
 | Damping | 5% of critical. Used only for the sway. | Set for this site |
 | Roof beam shape | 264 × 138 × 9.5 × 6.5 mm, an invented shape (CA-4). Drawn and measured, never used in a calculation. | Set for this site |
 

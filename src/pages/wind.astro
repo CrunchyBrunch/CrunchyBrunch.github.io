@@ -62,7 +62,7 @@ const mm = (v: number) => `${(v * 1e3).toFixed(1)} mm`;
 
     <section class="idea is-plain" aria-label="What to look for">
       <div class="words">
-        <p class="lede">This is Cedar Annex, a building I made up, with two storeys and fifteen columns. Press near one end of the wall and the far end pushes back. The rest of this page explains why.</p>
+        <p class="lede">This is Cedar Annex, a building I made up, with two storeys and fifteen columns. Press near one end of the wall, and the far end swings the other way, toward the wind. The rest of this page explains why.</p>
       </div>
     </section>
 
@@ -100,7 +100,7 @@ const mm = (v: number) => `${(v * 1e3).toFixed(1)} mm`;
         <h2 id="floor">The roof shares it between the frames</h2>
         <p>Now look straight down on the roof. It is thin to stand on, but pushed from the side it is a beam 11.2 m deep. It hardly changes shape. It slides, and takes the five frames under it along.</p>
         <p>They all move the same distance, so the stiffest ones take the most. Lines 2, 3 and 4 have a thicker middle column and deeper beams, and each takes about twice as much as lines 1 and 5.</p>
-        <p>Now move the push toward one end. The roof turns as well as slides. The near frames move further and take more. The far frame is carried backward, so it pushes back. The middle frame sits where the roof turns about, and takes {kN(middle[2])} kN wherever you push.</p>
+        <p>Now move the push toward one end. The roof turns as well as slides. The near frames move further and take more. Far enough out, the far frame swings backward, toward the wind, and its force points the other way too. The near frames then carry more than the whole push between them. The middle frame sits where the roof turns about, and takes {kN(middle[2])} kN wherever you push.</p>
         <p class="soft">I treat the roof and the floor as perfectly stiff in their own plane. Lines A to C resist the turning too. Movement is drawn 150 times larger.</p>
       </div>
       <div class="tool">
@@ -115,6 +115,7 @@ const mm = (v: number) => `${(v * 1e3).toFixed(1)} mm`;
         <h2 id="fold">Something has to stop it folding</h2>
         <p>Four bars joined by four pins fold flat. Any push will do it. So every frame needs something to hold its shape.</p>
         <p>One way is a diagonal. It makes triangles, and a triangle can't change shape unless one of its sides changes length. This bay is 5.6 m by 4.2 m, so the diagonal is exactly 7.0 m long. It carries 7.0 ÷ 5.6 = 1.25 times the push.</p>
+        <p>There is a catch. When the wind turns around, the same bar is squeezed, and this one would bow sideways at a push of only {kN(braced.buckles / (braced.force / PUSH), 0)} kN. So real diagonals are often tubes, which are harder to bow, or come in crossed pairs.</p>
         <p>The other way is stiff joints. A column can't lean without bending the beam. The bay moves further, but it stays open for doors and windows. Cedar Annex works this way.</p>
         <p class="soft">A solid wall does the job too. The bases of the stiff frame are fixed, its columns are 400 mm square and its beam is 300 × 600 mm. The diagonal is a solid steel bar, 50 mm square.</p>
       </div>
@@ -129,7 +130,7 @@ const mm = (v: number) => `${(v * 1e3).toFixed(1)} mm`;
         <figure class="real">
           <a href={withBasePath("/coursework/steam-services-braced-elevation.webp")}><img src={withBasePath("/coursework/steam-services-braced-elevation.webp")} width="929" height="1402" loading="lazy" decoding="async" alt="West structural framing elevation with W18 beams, HSS braces, floor levels and stepped footings labelled." /></a>
           <figcaption>
-            <p>A real building that uses diagonals: the west braced frame of the Steam Services Building, from my Penn State coursework (AE 222).</p>
+            <p>A real building that uses diagonals, and here they are steel tubes: the west braced frame of the Steam Services Building, from my Penn State coursework (AE 222).</p>
             <p class="credit">Student coursework based on drawings © 2018 Buchart Horn, Inc.</p>
           </figcaption>
         </figure>
@@ -156,8 +157,8 @@ const mm = (v: number) => `${(v * 1e3).toFixed(1)} mm`;
         <h2 id="tall">The taller it is, the harder the wind tips it</h2>
         <p>The wind also tries to tip the building over. The ground pushes up harder under the downwind edge and less under the upwind edge. That difference keeps it standing.</p>
         <p>Cedar Annex is low, wide and heavy, so the split is only {Math.round((low.upwind / low.weight) * 100)} to {Math.round((low.downwind / low.weight) * 100)}. Make it taller. Twice the height catches twice the wind, and the middle of that wind is twice as high up. So the tipping is four times as strong, and the weight only doubles.</p>
-        <p>At {Math.round(liftHeight)} m the upwind edge carries nothing. Any taller, and it has to be tied to the ground.</p>
-        <p class="soft">This stretches the same building: the same footprint, the same weight for each meter of height, and 1 kPa all the way up. Real wind is faster higher up, so a real tower would lift sooner.</p>
+        <p>Say it stands on its two long edges. At {Math.round(liftHeight)} m the upwind edge carries nothing. Any taller, and it has to be tied to the ground.</p>
+        <p class="soft">This stretches the same building: the same footprint, the same weight for each meter of height, and 1 kPa all the way up. Real wind is faster higher up, so a real tower would lift sooner. A solid base starts to lift at its edge at a third of that height, about {Math.round(liftHeight / 3)} m.</p>
       </div>
       <div class="tool">
         <WindFigure name="tall" value={60} label="Cedar Annex stretched upward, with wind on its left. Below it, two arrows show how much of the weight stands on each edge." />

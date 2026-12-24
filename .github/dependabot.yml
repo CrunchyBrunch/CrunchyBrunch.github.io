@@ -10,6 +10,13 @@ updates:
       npm:
         patterns: ["*"]
         update-types: [minor, patch]
+    ignore:
+      # Types follow the Node.js version the workflows build on.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # Move to a new TypeScript major by hand.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

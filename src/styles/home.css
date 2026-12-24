@@ -30,8 +30,9 @@
 .map img { width: 100%; }
 .map figcaption { margin-top: var(--s-2); color: var(--ink-soft); font-size: var(--text-s); line-height: 1.5; }
 
-.also ul { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-5) clamp(20px, 3vw, var(--s-7)); margin-top: var(--s-6); }
-.also li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: var(--s-1) var(--s-4); align-items: start; font-size: var(--text-m); }
+.also ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5) clamp(20px, 3vw, var(--s-7)); margin-top: var(--s-6); }
+.also li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--s-1) var(--s-4); align-content: start; align-items: start; font-size: var(--text-m); }
+.also li > a { grid-column: 2; justify-self: start; display: inline-flex; align-items: center; min-height: 40px; }
 .also h3 { font-size: var(--text-l); }
 
 .contact { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); gap: clamp(24px, 4vw, var(--s-8)); align-items: end; }
@@ -47,8 +48,6 @@
   .tools { gap: var(--s-7); }
   .experience li { grid-template-columns: minmax(0, 1fr); }
   .experience li > p:empty { display: none; }
-  .also li { grid-template-columns: 40px minmax(0, 1fr); }
-  .also li > a { grid-column: 2; display: inline-flex; align-items: center; min-height: 40px; }
   .contact { grid-template-columns: minmax(0, 1fr); }
   .contact img { max-width: 9rem; }
 }

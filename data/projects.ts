@@ -494,6 +494,82 @@ export const projects: readonly Project[] = [
       { label: "View GitHub", href: "https://github.com/CrunchyBrunch/LionLog", kind: "github" },
     ],
   },
+  {
+    slug: "margin-of-error",
+    brandMark: "/project-marks/margin-of-error.svg",
+    name: "Margin of Error",
+    shortName: "Margin of Error",
+    group: "Personal software",
+    type: "Study game",
+    status: "Public · In development",
+    summary:
+      "A study game for a computer. I solve a problem on paper, then bet how sure I am of the answer. When a wrong answer matches a common mistake, that mistake comes back later with new numbers.",
+    introduction:
+      "I made this to study for my own finals. A wrong answer I was unsure about is no surprise. One I was sure about is worth finding before the exam, so the game asks how sure I am before it shows the key.",
+    leadFigure: {
+      src: "/project-evidence/moe-bet.webp",
+      width: 1600,
+      height: 900,
+      wide: true,
+      alt: "A Margin of Error problem about a block sliding down a 35 degree incline. The normal force and acceleration are filled in, and three lamps below them are labelled Hunch, Sure and Certain.",
+      caption: "A Dynamics problem from the public edition. Lighting a lamp places the bet and hands in the answer.",
+    },
+    sections: [
+      {
+        id: "betting-honestly",
+        title: "The honest bet pays best",
+        paragraphs: [
+          "There are three bets: Hunch, Sure and Certain. A bigger bet pays more when I'm right and costs more when I'm wrong. Certain only pays off if I expect at least four fifths of the credit.",
+          "The points follow a straight line in the credit earned, so bluffing never helps. The idea comes from certainty-based marking at University College London.",
+        ],
+      },
+      {
+        id: "mistakes-with-names",
+        title: "Mistakes that come back",
+        paragraphs: [
+          "Each calculation knows the wrong answers that common mistakes produce. Using N\u00a0=\u00a0mg on a slope gives one particular wrong number. If I hand that number in, the game names the mistake and turns it into a masked enemy.",
+          "It's due again after three hours, in a new problem where the same mistake is possible. I have to beat it twice, the second time after a night.",
+        ],
+        figure: {
+          src: "/project-evidence/moe-nemesis.webp",
+          width: 1584,
+          height: 882,
+          wide: true,
+          alt: "The same incline problem after a wrong answer of 225.6 newtons against a key of 185. The game names the mistake The Flat Earther and asks which of three lines of the solution is right.",
+          caption: "The same problem, answered with N\u00a0=\u00a0mg. The solution stops at the line that broke and asks for the right one.",
+        },
+      },
+      {
+        id: "courses",
+        title: "Two courses, or your own notes",
+        items: [
+          "Dynamics covers 23 skills and linear algebra covers 32. Every problem was written for the game. None comes from an exam, homework or textbook.",
+          "The game can also read slides, PDFs and notes, and cut questions from their own lines without an AI. About one in three of those questions is poor, and one click removes it.",
+        ],
+      },
+      {
+        id: "what-it-cannot-claim",
+        title: "What I can't claim yet",
+        paragraphs: [
+          "Nobody has measured whether it raises grades. Its exam estimate is a model, not a promise, and it stays blank until at least half of the exam has been practiced.",
+          "I designed and playtested the game. AI coding agents wrote most of the code.",
+        ],
+      },
+    ],
+    cardTags: ["Study game", "Confidence bets", "Spaced practice"],
+    technologies: ["HTML", "CSS", "JavaScript", "WebGL", "PWA", "localStorage", "IndexedDB"],
+    technicalNotes: [
+      "It needs Chrome or Edge, a window at least 840 px wide, and paper. There is no phone version. It has only been tested on Windows 11.",
+      "There is no account or server. Progress and imported files stay in the browser, and a save file can be exported.",
+      "Review dates use the FSRS forgetting curve, which was fitted to flashcards, so they are a guide.",
+      "Written answers are marked by the player against the key ideas.",
+      "The public edition is open source under GPL-3.0. It uses Mozilla's PDF reader and no other libraries.",
+    ],
+    links: [
+      { label: "Try Margin of Error", href: "https://crunchybrunch.github.io/margin-of-error-open/", kind: "demo" },
+      { label: "View GitHub", href: "https://github.com/CrunchyBrunch/margin-of-error-open", kind: "github" },
+    ],
+  },
 ] as const;
 
 export const engineeringProjects = projects.filter((project) => project.group === "Engineering tools");

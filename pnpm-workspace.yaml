@@ -1,3 +1,12 @@
 allowBuilds:
   esbuild: false
   sharp: false
+
+# Most hijacked npm releases are pulled within hours, so wait three days before taking one.
+# For an urgent security fix, add the package to minimumReleaseAgeExclude.
+minimumReleaseAge: 4320
+# Refuse a release published with weaker proof of origin than the ones before it.
+trustPolicy: no-downgrade
+trustPolicyExclude:
+  # Published by hand in November 2024. Registry signature checked. Needed by @types/node 22.
+  - undici-types@6.21.0
